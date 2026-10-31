@@ -21,6 +21,44 @@ same as being live.
 
 ---
 
+## 2.8.0+34 - 2026-11-01
+
+- **Play:** not submitted. AAB `2.8.0(34)` built 2026-11-01 00:12 (93.5MB, sha256 d3ec68ab10bf4ebb...), signed with the upload key (CN=truc.nguyen), versionName 2.8.0 verified inside the bundle manifest. Copy at ~/Desktop/TransKey-2.8.0/TransKey-2.8.0-34.aab.
+- **App Store:** not submitted, NO IPA yet. `flutter build ipa` archived 2.8.0(34) (arm64-only, both extensions 2.8.0(34)) but export failed: `PLA Update available` + `No signing certificate "iOS Distribution" found` (the account holder must accept the updated Program License Agreement first). Archive copied to ~/Library/Developer/Xcode/Archives/2026-11-01/ for Xcode Organizer > Distribute App. Before this build, the public App Store lookup (itunes.apple.com/lookup, country vn) returned 2.7.1, so 2.7.1 is live on the App Store.
+- **Commits:** `fbb2aca..` the `chore: bump version to 2.8.0+34` commit (dac7510, 2d806da iOS keyboard field-walk fixes; 775db95 Telex vowel swap fix; 586dbae Android VI strip like QuickType; 8b4b005 EN suggestions; b78ffe9 DE/FR/ES/IT/PT suggestions; 78fa40a misspelling filter + German ß; 9175678 iOS emoji key; 7944f4c, de8d70f floating glass tab bar; 87baa2b glass top bars; 989a3e0 transkey://setup deep link; 64bafe3 store-update banner)
+- **Built from a clean git worktree of the bump commit**, so the uncommitted work in the main tree (another session's language catalog, Chinese traditional dictionary, Pinyin and TransKeyIME changes with TKVI trace logs) is NOT in either artifact.
+
+Shipped in this version:
+- Word suggestions while typing in English, German, French, Spanish, Italian, Portuguese (Android + iOS)
+- Android: Vietnamese suggestion strip laid out like iOS QuickType
+- iOS: emoji key on the QWERTY keyboard
+- Floating Liquid Glass tab bar and top bars (both platforms)
+- Home banner when the store has a newer version; tap opens the store
+- Fixes: Telex circumflex/breve swap, iOS keyboard on X (twitter) fields
+
+⚠ **Play notes fold in 2.7.0 and 2.7.1**, which never reached Play (Play is still on 2.6.0): the "read aloud keeps working when the connection drops" item comes from 2.7.0. App Store notes cover only what is new since 2.7.1.
+- **The next release must NOT repeat:** word suggestions, the emoji key, the floating design, the update notice, or read aloud retry, on either store, once this version is live.
+
+en-US notes - App Store (the other 13 locales mirror these bullets):
+```
+• Word suggestions as you type in English, German, French, Spanish, Italian and Portuguese
+• New emoji key right on the keyboard
+• A fresh floating design for the menu bar and screen headers
+• See in the app when a new version is ready, and update in one tap
+• Smoother performance and bug fixes
+```
+
+en-US notes - Play (the other 8 locales mirror these bullets):
+```
+• Word suggestions as you type in English, German, French, Spanish, Italian and Portuguese
+• Clearer Vietnamese word suggestions, laid out like the iPhone keyboard
+• A fresh floating design for the menu bar and screen headers
+• See in the app when a new version is ready, and update in one tap
+• Read aloud keeps working when your connection briefly drops, plus bug fixes
+```
+
+---
+
 ## 2.7.1+33 - 2026-10-25
 
 - **Play:** not submitted. AAB `2.7.1(33)` built 2026-10-25 01:21 (93.2MB, sha256 49dc6b4533ff25e4...), `versionName 2.7.1` / `versionCode 33` verified inside the bundle manifest.
