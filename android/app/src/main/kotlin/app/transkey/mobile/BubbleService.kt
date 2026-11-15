@@ -110,6 +110,9 @@ class BubbleService : Service() {
         const val EXTRA_SCAM_TYPE = "scam_type"
         const val EXTRA_SCAM_REASON = "scam_reason"
         const val EXTRA_ERROR = "error"
+        // Stable machine-readable error code from Dart (SurfaceErrors.kt maps
+        // it to a localized message; EXTRA_ERROR is the English fallback).
+        const val EXTRA_ERROR_CODE = "error_code"
         const val EXTRA_REQUEST_ID = "request_id"
 
         const val METHOD_CHANNEL = "transkey/bubble"
@@ -656,12 +659,13 @@ class BubbleService : Service() {
                     intent.getStringExtra(EXTRA_SCAM_TYPE),
                     intent.getStringExtra(EXTRA_SCAM_REASON),
                 )
+                val errorCode = intent.getStringExtra(EXTRA_ERROR_CODE)
                 val reqId = intent.getLongExtra(EXTRA_REQUEST_ID, -1)
                 if (reqId == currentRequestId) {
                     if (!translation.isNullOrBlank()) {
                         showResult(translation, romanization, detectedLang, suggestions, scam)
                     } else {
-                        showError(error ?: localized(R.string.bubble_panel_translation_failed))
+                        showError(SurfaceErrors.message(errorCode, error) { localized(it) })
                     }
                 }
             }

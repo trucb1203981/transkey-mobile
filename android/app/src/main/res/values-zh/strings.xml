@@ -74,6 +74,15 @@
     <string name="bubble_panel_clipboard_empty">剪贴板为空</string>
     <string name="bubble_panel_tts_not_ready">TTS 未就绪</string>
     <string name="bubble_panel_translation_failed">翻译失败</string>
+    <string name="surface_error_sign_in">请登录 TransKey</string>
+    <string name="surface_error_verify_email">请验证邮箱，查收收件箱</string>
+    <string name="surface_error_paid_plan">此功能需要付费套餐</string>
+    <string name="surface_error_text_too_long">文本过长</string>
+    <string name="surface_error_quota">今日额度已用完，明天再试或升级</string>
+    <string name="surface_error_rate_limit">请求过多，请稍候</string>
+    <string name="surface_error_maintenance">服务正在维护中</string>
+    <string name="surface_error_network">无网络连接</string>
+    <string name="surface_error_timeout">耗时过长，请重试</string>
     <string name="bubble_panel_app_not_ready">应用未就绪 — 请先打开 TransKey 一次</string>
     <string name="bubble_panel_detected">检测到: %1$s</string>
 

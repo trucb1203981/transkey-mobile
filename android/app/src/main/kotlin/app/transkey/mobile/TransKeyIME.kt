@@ -2005,8 +2005,9 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 suggestionStrip?.setNotice(localized(R.string.ime_quota_reached))
                 return
             }
-            val msg = error?.takeIf { it.isNotEmpty() }
-                ?: localized(R.string.bubble_panel_translation_failed)
+            // Localized by Dart's stable errorCode; its English message is
+            // only the fallback for a code this build does not know.
+            val msg = SurfaceErrors.message(errorCode, error) { localized(it) }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             return
         }
@@ -2123,8 +2124,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 suggestionStrip?.setNotice(localized(R.string.ime_quota_reached))
                 return
             }
-            val msg = error?.takeIf { it.isNotEmpty() }
-                ?: localized(R.string.bubble_panel_translation_failed)
+            val msg = SurfaceErrors.message(errorCode, error) { localized(it) }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             return
         }

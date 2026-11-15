@@ -19,6 +19,15 @@
     <string name="bubble_panel_clipboard_empty">Papan klip kosong</string>
     <string name="bubble_panel_tts_not_ready">TTS belum siap</string>
     <string name="bubble_panel_translation_failed">Terjemahan gagal</string>
+    <string name="surface_error_sign_in">Silakan masuk ke TransKey</string>
+    <string name="surface_error_verify_email">Verifikasi email Anda. Periksa kotak masuk</string>
+    <string name="surface_error_paid_plan">Fitur ini memerlukan paket berbayar</string>
+    <string name="surface_error_text_too_long">Teks terlalu panjang</string>
+    <string name="surface_error_quota">Kuota harian tercapai. Coba lagi besok atau tingkatkan</string>
+    <string name="surface_error_rate_limit">Terlalu banyak permintaan. Tunggu sebentar</string>
+    <string name="surface_error_maintenance">Layanan sedang dalam pemeliharaan</string>
+    <string name="surface_error_network">Tidak ada koneksi internet</string>
+    <string name="surface_error_timeout">Terlalu lama. Coba lagi</string>
     <string name="bubble_panel_app_not_ready">Aplikasi belum siap — buka TransKey sekali</string>
     <string name="bubble_panel_detected">Terdeteksi: %1$s</string>
     <string name="bubble_notification_channel">Tombol TransKey</string>

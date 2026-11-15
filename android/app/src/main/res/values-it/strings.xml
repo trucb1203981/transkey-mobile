@@ -19,6 +19,15 @@
     <string name="bubble_panel_clipboard_empty">Appunti vuoti</string>
     <string name="bubble_panel_tts_not_ready">TTS non pronto</string>
     <string name="bubble_panel_translation_failed">Traduzione non riuscita</string>
+    <string name="surface_error_sign_in">Accedi a TransKey</string>
+    <string name="surface_error_verify_email">Verifica la tua email. Controlla la posta in arrivo</string>
+    <string name="surface_error_paid_plan">Questa funzione richiede un piano a pagamento</string>
+    <string name="surface_error_text_too_long">Testo troppo lungo</string>
+    <string name="surface_error_quota">Limite giornaliero raggiunto. Riprova domani o aggiorna</string>
+    <string name="surface_error_rate_limit">Troppe richieste. Attendi un momento</string>
+    <string name="surface_error_maintenance">Il servizio è in manutenzione</string>
+    <string name="surface_error_network">Nessuna connessione a Internet</string>
+    <string name="surface_error_timeout">Ci sta mettendo troppo. Riprova</string>
     <string name="bubble_panel_app_not_ready">App non pronta — apri TransKey una volta</string>
     <string name="bubble_panel_detected">Rilevato: %1$s</string>
     <string name="bubble_notification_channel">Pulsante TransKey</string>

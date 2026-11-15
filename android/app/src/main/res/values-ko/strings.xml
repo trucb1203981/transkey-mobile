@@ -74,6 +74,15 @@
     <string name="bubble_panel_clipboard_empty">클립보드가 비어 있습니다</string>
     <string name="bubble_panel_tts_not_ready">TTS 준비되지 않음</string>
     <string name="bubble_panel_translation_failed">번역 실패</string>
+    <string name="surface_error_sign_in">TransKey에 로그인하세요</string>
+    <string name="surface_error_verify_email">이메일을 인증하세요. 받은편지함을 확인하세요</string>
+    <string name="surface_error_paid_plan">이 기능은 유료 플랜이 필요합니다</string>
+    <string name="surface_error_text_too_long">텍스트가 너무 깁니다</string>
+    <string name="surface_error_quota">오늘 할당량에 도달했습니다. 내일 다시 시도하거나 업그레이드하세요</string>
+    <string name="surface_error_rate_limit">요청이 너무 많습니다. 잠시만 기다리세요</string>
+    <string name="surface_error_maintenance">서비스가 점검 중입니다</string>
+    <string name="surface_error_network">인터넷 연결이 없습니다</string>
+    <string name="surface_error_timeout">시간이 너무 오래 걸립니다. 다시 시도하세요</string>
     <string name="bubble_panel_app_not_ready">앱이 준비되지 않았습니다 — TransKey 를 한 번 열어 주세요</string>
     <string name="bubble_panel_detected">감지됨: %1$s</string>
 

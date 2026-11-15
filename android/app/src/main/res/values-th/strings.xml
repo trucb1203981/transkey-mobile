@@ -19,6 +19,15 @@
     <string name="bubble_panel_clipboard_empty">คลิปบอร์ดว่าง</string>
     <string name="bubble_panel_tts_not_ready">TTS ยังไม่พร้อม</string>
     <string name="bubble_panel_translation_failed">แปลไม่สำเร็จ</string>
+    <string name="surface_error_sign_in">โปรดเข้าสู่ระบบ TransKey</string>
+    <string name="surface_error_verify_email">โปรดยืนยันอีเมลของคุณ ตรวจสอบกล่องจดหมาย</string>
+    <string name="surface_error_paid_plan">ฟีเจอร์นี้ต้องใช้แผนแบบเสียเงิน</string>
+    <string name="surface_error_text_too_long">ข้อความยาวเกินไป</string>
+    <string name="surface_error_quota">ถึงโควต้ารายวันแล้ว ลองใหม่พรุ่งนี้หรืออัปเกรด</string>
+    <string name="surface_error_rate_limit">ส่งคำขอมากเกินไป รอสักครู่</string>
+    <string name="surface_error_maintenance">ระบบอยู่ระหว่างการบำรุงรักษา</string>
+    <string name="surface_error_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="surface_error_timeout">ใช้เวลานานเกินไป ลองอีกครั้ง</string>
     <string name="bubble_panel_app_not_ready">แอปยังไม่พร้อม — โปรดเปิด TransKey หนึ่งครั้ง</string>
     <string name="bubble_panel_detected">ตรวจพบ: %1$s</string>
     <string name="bubble_notification_channel">ปุ่ม TransKey</string>

@@ -17,6 +17,15 @@
     <string name="bubble_panel_clipboard_empty">Clipboard rỗng</string>
     <string name="bubble_panel_tts_not_ready">TTS chưa sẵn sàng</string>
     <string name="bubble_panel_translation_failed">Dịch thất bại</string>
+    <string name="surface_error_sign_in">Vui lòng đăng nhập TransKey</string>
+    <string name="surface_error_verify_email">Vui lòng xác nhận email. Kiểm tra hộp thư</string>
+    <string name="surface_error_paid_plan">Tính năng này yêu cầu gói trả phí</string>
+    <string name="surface_error_text_too_long">Văn bản quá dài</string>
+    <string name="surface_error_quota">Hết lượt dùng hôm nay. Thử lại ngày mai hoặc nâng cấp</string>
+    <string name="surface_error_rate_limit">Quá nhiều yêu cầu. Vui lòng đợi một chút</string>
+    <string name="surface_error_maintenance">Dịch vụ đang bảo trì</string>
+    <string name="surface_error_network">Không có kết nối internet</string>
+    <string name="surface_error_timeout">Chờ quá lâu. Hãy thử lại</string>
     <string name="bubble_panel_app_not_ready">App chưa sẵn sàng — mở TransKey một lần để khởi tạo</string>
     <string name="bubble_panel_detected">Phát hiện: %1$s</string>
     <string name="bubble_notification_channel">Nút TransKey</string>

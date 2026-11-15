@@ -138,6 +138,7 @@ class TransKeyApp : FlutterApplication() {
                             putExtra(BubbleService.EXTRA_SCAM_TYPE, scam?.type)
                             putExtra(BubbleService.EXTRA_SCAM_REASON, scam?.reason)
                             putExtra(BubbleService.EXTRA_ERROR, error)
+                            putExtra(BubbleService.EXTRA_ERROR_CODE, errorCode)
                             putExtra(BubbleService.EXTRA_REQUEST_ID, reqId)
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -19,6 +19,15 @@
     <string name="bubble_panel_clipboard_empty">الحافظة فارغة</string>
     <string name="bubble_panel_tts_not_ready">قراءة النص الصوتية ليست جاهزة</string>
     <string name="bubble_panel_translation_failed">فشلت الترجمة</string>
+    <string name="surface_error_sign_in">يرجى تسجيل الدخول إلى TransKey</string>
+    <string name="surface_error_verify_email">يرجى التحقق من بريدك الإلكتروني. راجع صندوق الوارد</string>
+    <string name="surface_error_paid_plan">تتطلب هذه الميزة خطة مدفوعة</string>
+    <string name="surface_error_text_too_long">النص طويل جدًا</string>
+    <string name="surface_error_quota">تم الوصول إلى الحد اليومي. أعد المحاولة غدًا أو قم بالترقية</string>
+    <string name="surface_error_rate_limit">طلبات كثيرة جدًا. انتظر لحظة</string>
+    <string name="surface_error_maintenance">الخدمة قيد الصيانة</string>
+    <string name="surface_error_network">لا يوجد اتصال بالإنترنت</string>
+    <string name="surface_error_timeout">يستغرق الأمر وقتًا طويلاً. حاول مرة أخرى</string>
     <string name="bubble_panel_app_not_ready">التطبيق غير جاهز — افتح TransKey مرة واحدة</string>
     <string name="bubble_panel_detected">تم اكتشاف: %1$s</string>
     <string name="bubble_notification_channel">زر TransKey</string>

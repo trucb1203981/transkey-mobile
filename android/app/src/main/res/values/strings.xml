@@ -18,6 +18,15 @@
     <string name="bubble_panel_clipboard_empty">Clipboard is empty</string>
     <string name="bubble_panel_tts_not_ready">TTS not ready</string>
     <string name="bubble_panel_translation_failed">Translation failed</string>
+    <string name="surface_error_sign_in">Please sign in to TransKey</string>
+    <string name="surface_error_verify_email">Please verify your email. Check your inbox</string>
+    <string name="surface_error_paid_plan">This feature requires a paid plan</string>
+    <string name="surface_error_text_too_long">Text too long</string>
+    <string name="surface_error_quota">Daily quota reached. Try again tomorrow or upgrade</string>
+    <string name="surface_error_rate_limit">Too many requests. Wait a moment</string>
+    <string name="surface_error_maintenance">Service is under maintenance</string>
+    <string name="surface_error_network">No internet connection</string>
+    <string name="surface_error_timeout">This is taking too long. Try again</string>
     <string name="bubble_panel_app_not_ready">App not ready — please open TransKey once</string>
     <string name="bubble_panel_detected">Detected: %1$s</string>
     <string name="bubble_notification_channel">TransKey Bubble</string>

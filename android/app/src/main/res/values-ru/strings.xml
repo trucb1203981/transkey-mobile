@@ -19,6 +19,15 @@
     <string name="bubble_panel_clipboard_empty">Буфер обмена пуст</string>
     <string name="bubble_panel_tts_not_ready">TTS не готов</string>
     <string name="bubble_panel_translation_failed">Не удалось перевести</string>
+    <string name="surface_error_sign_in">Войдите в TransKey</string>
+    <string name="surface_error_verify_email">Подтвердите email. Проверьте почту</string>
+    <string name="surface_error_paid_plan">Эта функция требует платного тарифа</string>
+    <string name="surface_error_text_too_long">Текст слишком длинный</string>
+    <string name="surface_error_quota">Дневной лимит исчерпан. Попробуйте завтра или обновите тариф</string>
+    <string name="surface_error_rate_limit">Слишком много запросов. Подождите немного</string>
+    <string name="surface_error_maintenance">Сервис на техническом обслуживании</string>
+    <string name="surface_error_network">Нет подключения к интернету</string>
+    <string name="surface_error_timeout">Это занимает слишком много времени. Попробуйте снова</string>
     <string name="bubble_panel_app_not_ready">Приложение не готово — откройте TransKey один раз</string>
     <string name="bubble_panel_detected">Определено: %1$s</string>
     <string name="bubble_notification_channel">Кнопка TransKey</string>
