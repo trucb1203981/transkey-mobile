@@ -1860,4 +1860,57 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get undo => 'Urungkan';
+
+  @override
+  String get setupQuickTitle => 'Lebih cepat lagi';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Opsional. Terjemahkan teks yang baru Anda salin dengan satu ketukan, tanpa membuka aplikasi.';
+
+  @override
+  String get setupQuickWidgetTitle => 'Bilah terjemahan di layar utama';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Bilah kecil di layar utama Anda. Ketuk untuk menerjemahkan teks yang disalin atau membuka kamera.';
+
+  @override
+  String get setupQuickTileTitle => 'Tombol di setelan cepat';
+
+  @override
+  String get setupQuickTileBody =>
+      'Geser ke bawah dari bagian atas layar lalu ketuk tombolnya, dari aplikasi mana pun.';
+
+  @override
+  String get setupQuickAdd => 'Tambahkan';
+
+  @override
+  String get setupQuickAdded => 'Sudah ditambahkan';
+
+  @override
+  String get setupQuickManualTitle => 'Tambahkan sendiri';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Sentuh dan tahan area kosong di layar utama Anda.';
+
+  @override
+  String get setupQuickWidgetStep2 => 'Pilih Widget, lalu cari TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Ketuk widget itu, atau seret ke layar utama Anda.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Geser ke bawah dari bagian atas layar untuk membuka setelan cepat.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Ketuk tombol edit (berbentuk pensil di sebagian besar ponsel).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Cari TransKey lalu seret ke atas, ke deretan tombol Anda.';
 }

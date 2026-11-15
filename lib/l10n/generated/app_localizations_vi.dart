@@ -1845,4 +1845,57 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get undo => 'Hoàn tác';
+
+  @override
+  String get setupQuickTitle => 'Dịch nhanh hơn nữa';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Không bắt buộc. Dịch nội dung vừa sao chép chỉ với một chạm, không cần mở ứng dụng.';
+
+  @override
+  String get setupQuickWidgetTitle => 'Ô dịch nhanh trên màn hình chính';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Một ô nhỏ nằm trên màn hình chính. Chạm vào để dịch nội dung vừa sao chép hoặc mở máy ảnh.';
+
+  @override
+  String get setupQuickTileTitle => 'Nút trong bảng cài đặt nhanh';
+
+  @override
+  String get setupQuickTileBody =>
+      'Vuốt từ mép trên màn hình xuống rồi chạm vào nút, ở bất kỳ ứng dụng nào.';
+
+  @override
+  String get setupQuickAdd => 'Thêm';
+
+  @override
+  String get setupQuickAdded => 'Đã thêm';
+
+  @override
+  String get setupQuickManualTitle => 'Tự thêm bằng tay';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Chạm và giữ vào một chỗ trống trên màn hình chính.';
+
+  @override
+  String get setupQuickWidgetStep2 => 'Chọn Tiện ích, rồi tìm TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Chạm vào ô đó, hoặc kéo nó ra màn hình chính.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Vuốt từ mép trên màn hình xuống để mở bảng cài đặt nhanh.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Chạm vào nút chỉnh sửa (thường là hình cây bút).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Tìm TransKey rồi kéo lên khu vực các nút của bạn.';
 }

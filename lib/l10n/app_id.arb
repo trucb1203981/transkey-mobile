@@ -723,5 +723,20 @@
   "ttsDevice": "Suara perangkat (offline)",
   "ttsUnsupported": "Bahasa ini tidak memiliki suara dalam mode yang dipilih.",
   "ttsFailed": "Tidak dapat membacakan. Periksa koneksi lalu coba lagi.",
-  "undo": "Urungkan"
+  "undo": "Urungkan",
+  "setupQuickTitle": "Lebih cepat lagi",
+  "setupQuickSubtitle": "Opsional. Terjemahkan teks yang baru Anda salin dengan satu ketukan, tanpa membuka aplikasi.",
+  "setupQuickWidgetTitle": "Bilah terjemahan di layar utama",
+  "setupQuickWidgetBody": "Bilah kecil di layar utama Anda. Ketuk untuk menerjemahkan teks yang disalin atau membuka kamera.",
+  "setupQuickTileTitle": "Tombol di setelan cepat",
+  "setupQuickTileBody": "Geser ke bawah dari bagian atas layar lalu ketuk tombolnya, dari aplikasi mana pun.",
+  "setupQuickAdd": "Tambahkan",
+  "setupQuickAdded": "Sudah ditambahkan",
+  "setupQuickManualTitle": "Tambahkan sendiri",
+  "setupQuickWidgetStep1": "Sentuh dan tahan area kosong di layar utama Anda.",
+  "setupQuickWidgetStep2": "Pilih Widget, lalu cari TransKey.",
+  "setupQuickWidgetStep3": "Ketuk widget itu, atau seret ke layar utama Anda.",
+  "setupQuickTileStep1": "Geser ke bawah dari bagian atas layar untuk membuka setelan cepat.",
+  "setupQuickTileStep2": "Ketuk tombol edit (berbentuk pensil di sebagian besar ponsel).",
+  "setupQuickTileStep3": "Cari TransKey lalu seret ke atas, ke deretan tombol Anda."
 }

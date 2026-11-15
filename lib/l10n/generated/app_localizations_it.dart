@@ -1868,4 +1868,58 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get undo => 'Annulla';
+
+  @override
+  String get setupQuickTitle => 'Ancora più veloce';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Facoltativo. Traduca ciò che ha appena copiato con un solo tocco, senza aprire l\'app.';
+
+  @override
+  String get setupQuickWidgetTitle =>
+      'Barra di traduzione nella schermata Home';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Una piccola barra nella sua schermata Home. La tocchi per tradurre il testo copiato o aprire la fotocamera.';
+
+  @override
+  String get setupQuickTileTitle => 'Pulsante nelle impostazioni rapide';
+
+  @override
+  String get setupQuickTileBody =>
+      'Scorra verso il basso dalla parte superiore dello schermo e tocchi il pulsante, da qualsiasi app.';
+
+  @override
+  String get setupQuickAdd => 'Aggiungi';
+
+  @override
+  String get setupQuickAdded => 'Aggiunto';
+
+  @override
+  String get setupQuickManualTitle => 'Aggiungilo da solo';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Tocchi e tenga premuto un punto vuoto della schermata Home.';
+
+  @override
+  String get setupQuickWidgetStep2 => 'Scelga Widget, poi cerchi TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Lo tocchi, oppure lo trascini sulla schermata Home.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Scorra verso il basso dalla parte superiore dello schermo per aprire le impostazioni rapide.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Tocchi il pulsante di modifica (una matita sulla maggior parte dei telefoni).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Cerchi TransKey e lo trascini in alto, tra i suoi pulsanti.';
 }

@@ -723,5 +723,20 @@
   "ttsDevice": "Giọng trên thiết bị (ngoại tuyến)",
   "ttsUnsupported": "Ngôn ngữ này chưa có giọng trong chế độ đã chọn.",
   "ttsFailed": "Không thể đọc. Hãy kiểm tra kết nối rồi thử lại.",
-  "undo": "Hoàn tác"
+  "undo": "Hoàn tác",
+  "setupQuickTitle": "Dịch nhanh hơn nữa",
+  "setupQuickSubtitle": "Không bắt buộc. Dịch nội dung vừa sao chép chỉ với một chạm, không cần mở ứng dụng.",
+  "setupQuickWidgetTitle": "Ô dịch nhanh trên màn hình chính",
+  "setupQuickWidgetBody": "Một ô nhỏ nằm trên màn hình chính. Chạm vào để dịch nội dung vừa sao chép hoặc mở máy ảnh.",
+  "setupQuickTileTitle": "Nút trong bảng cài đặt nhanh",
+  "setupQuickTileBody": "Vuốt từ mép trên màn hình xuống rồi chạm vào nút, ở bất kỳ ứng dụng nào.",
+  "setupQuickAdd": "Thêm",
+  "setupQuickAdded": "Đã thêm",
+  "setupQuickManualTitle": "Tự thêm bằng tay",
+  "setupQuickWidgetStep1": "Chạm và giữ vào một chỗ trống trên màn hình chính.",
+  "setupQuickWidgetStep2": "Chọn Tiện ích, rồi tìm TransKey.",
+  "setupQuickWidgetStep3": "Chạm vào ô đó, hoặc kéo nó ra màn hình chính.",
+  "setupQuickTileStep1": "Vuốt từ mép trên màn hình xuống để mở bảng cài đặt nhanh.",
+  "setupQuickTileStep2": "Chạm vào nút chỉnh sửa (thường là hình cây bút).",
+  "setupQuickTileStep3": "Tìm TransKey rồi kéo lên khu vực các nút của bạn."
 }

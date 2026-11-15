@@ -742,5 +742,20 @@
   "ttsDevice": "Device voice (offline)",
   "ttsUnsupported": "This language has no voice in the selected mode.",
   "ttsFailed": "Could not play speech. Check your connection and try again.",
-  "undo": "Undo"
+  "undo": "Undo",
+  "setupQuickTitle": "Even faster",
+  "setupQuickSubtitle": "Optional. Translate what you just copied in one tap, without opening the app.",
+  "setupQuickWidgetTitle": "Translate bar on your home screen",
+  "setupQuickWidgetBody": "A small bar on your home screen. Tap it to translate copied text or open the camera.",
+  "setupQuickTileTitle": "Button in quick settings",
+  "setupQuickTileBody": "Swipe down from the top of the screen and tap it, from any app.",
+  "setupQuickAdd": "Add",
+  "setupQuickAdded": "Added",
+  "setupQuickManualTitle": "Add it yourself",
+  "setupQuickWidgetStep1": "Touch and hold an empty spot on your home screen.",
+  "setupQuickWidgetStep2": "Choose Widgets, then find TransKey.",
+  "setupQuickWidgetStep3": "Tap it, or drag it onto your home screen.",
+  "setupQuickTileStep1": "Swipe down from the top of the screen to open quick settings.",
+  "setupQuickTileStep2": "Tap the edit button (a pencil on most phones).",
+  "setupQuickTileStep3": "Find TransKey and drag it up into your buttons."
 }

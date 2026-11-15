@@ -1779,4 +1779,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get undo => '실행 취소';
+
+  @override
+  String get setupQuickTitle => '더 빠르게';
+
+  @override
+  String get setupQuickSubtitle =>
+      '선택 사항입니다. 방금 복사한 내용을 앱을 열지 않고 한 번만 눌러 번역할 수 있습니다.';
+
+  @override
+  String get setupQuickWidgetTitle => '홈 화면의 번역 바';
+
+  @override
+  String get setupQuickWidgetBody =>
+      '홈 화면에 놓는 작은 바입니다. 누르면 복사한 글을 번역하거나 카메라를 열 수 있습니다.';
+
+  @override
+  String get setupQuickTileTitle => '빠른 설정의 버튼';
+
+  @override
+  String get setupQuickTileBody =>
+      '화면 위에서 아래로 쓸어내린 다음 버튼을 누르세요. 어떤 앱에서든 쓸 수 있습니다.';
+
+  @override
+  String get setupQuickAdd => '추가';
+
+  @override
+  String get setupQuickAdded => '추가됨';
+
+  @override
+  String get setupQuickManualTitle => '직접 추가하기';
+
+  @override
+  String get setupQuickWidgetStep1 => '홈 화면의 빈 곳을 길게 누르세요.';
+
+  @override
+  String get setupQuickWidgetStep2 => '위젯을 선택한 다음 TransKey를 찾으세요.';
+
+  @override
+  String get setupQuickWidgetStep3 => '눌러서 추가하거나 홈 화면으로 끌어다 놓으세요.';
+
+  @override
+  String get setupQuickTileStep1 => '화면 위에서 아래로 쓸어내려 빠른 설정을 여세요.';
+
+  @override
+  String get setupQuickTileStep2 => '편집 버튼(대부분의 휴대폰에서는 연필 모양)을 누르세요.';
+
+  @override
+  String get setupQuickTileStep3 => 'TransKey를 찾아 버튼이 있는 위쪽으로 끌어다 놓으세요.';
 }

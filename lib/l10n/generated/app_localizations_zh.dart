@@ -1750,4 +1750,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get undo => '撤销';
+
+  @override
+  String get setupQuickTitle => '更快一步';
+
+  @override
+  String get setupQuickSubtitle => '可选。不用打开应用，轻点一下就能翻译刚复制的内容。';
+
+  @override
+  String get setupQuickWidgetTitle => '主屏幕上的翻译栏';
+
+  @override
+  String get setupQuickWidgetBody => '主屏幕上的一个小栏。点一下，就能翻译复制的文字或打开相机。';
+
+  @override
+  String get setupQuickTileTitle => '快捷设置里的按钮';
+
+  @override
+  String get setupQuickTileBody => '从屏幕顶部向下滑，再点这个按钮，在任何应用里都能用。';
+
+  @override
+  String get setupQuickAdd => '添加';
+
+  @override
+  String get setupQuickAdded => '已添加';
+
+  @override
+  String get setupQuickManualTitle => '自己添加';
+
+  @override
+  String get setupQuickWidgetStep1 => '长按主屏幕上的空白处。';
+
+  @override
+  String get setupQuickWidgetStep2 => '选择“小组件”，然后找到 TransKey。';
+
+  @override
+  String get setupQuickWidgetStep3 => '点一下它，或把它拖到主屏幕上。';
+
+  @override
+  String get setupQuickTileStep1 => '从屏幕顶部向下滑，打开快捷设置。';
+
+  @override
+  String get setupQuickTileStep2 => '点编辑按钮（多数手机上是铅笔图标）。';
+
+  @override
+  String get setupQuickTileStep3 => '找到 TransKey，把它向上拖进你的按钮区域。';
 }

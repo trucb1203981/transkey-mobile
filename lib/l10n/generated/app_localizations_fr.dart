@@ -1872,4 +1872,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get undo => 'Annuler';
+
+  @override
+  String get setupQuickTitle => 'Encore plus rapide';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Facultatif. Traduisez ce que vous venez de copier en un seul geste, sans ouvrir l\'application.';
+
+  @override
+  String get setupQuickWidgetTitle =>
+      'Barre de traduction sur l\'écran d\'accueil';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Une petite barre sur votre écran d\'accueil. Appuyez dessus pour traduire le texte copié ou ouvrir l\'appareil photo.';
+
+  @override
+  String get setupQuickTileTitle => 'Bouton dans les réglages rapides';
+
+  @override
+  String get setupQuickTileBody =>
+      'Faites glisser votre doigt depuis le haut de l\'écran vers le bas, puis appuyez sur le bouton, dans n\'importe quelle application.';
+
+  @override
+  String get setupQuickAdd => 'Ajouter';
+
+  @override
+  String get setupQuickAdded => 'Ajouté';
+
+  @override
+  String get setupQuickManualTitle => 'Ajoutez-le vous-même';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Maintenez le doigt sur un espace vide de votre écran d\'accueil.';
+
+  @override
+  String get setupQuickWidgetStep2 =>
+      'Choisissez Widgets, puis cherchez TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Appuyez dessus, ou faites-le glisser sur votre écran d\'accueil.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Faites glisser votre doigt depuis le haut de l\'écran vers le bas pour ouvrir les réglages rapides.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Appuyez sur le bouton de modification (un crayon sur la plupart des téléphones).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Cherchez TransKey et faites-le glisser vers le haut, avec vos boutons.';
 }

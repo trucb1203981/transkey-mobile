@@ -1875,4 +1875,59 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get undo => 'Rückgängig';
+
+  @override
+  String get setupQuickTitle => 'Noch schneller';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Optional. Übersetzen Sie das gerade Kopierte mit einem Fingertipp, ohne die App zu öffnen.';
+
+  @override
+  String get setupQuickWidgetTitle =>
+      'Übersetzungsleiste auf dem Startbildschirm';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Eine kleine Leiste auf Ihrem Startbildschirm. Tippen Sie darauf, um kopierten Text zu übersetzen oder die Kamera zu öffnen.';
+
+  @override
+  String get setupQuickTileTitle => 'Button in den Schnelleinstellungen';
+
+  @override
+  String get setupQuickTileBody =>
+      'Wischen Sie oben vom Bildschirmrand nach unten und tippen Sie auf den Button, in jeder App.';
+
+  @override
+  String get setupQuickAdd => 'Hinzufügen';
+
+  @override
+  String get setupQuickAdded => 'Hinzugefügt';
+
+  @override
+  String get setupQuickManualTitle => 'Selbst hinzufügen';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Halten Sie eine freie Stelle auf Ihrem Startbildschirm gedrückt.';
+
+  @override
+  String get setupQuickWidgetStep2 =>
+      'Wählen Sie Widgets und suchen Sie dann TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Tippen Sie darauf oder ziehen Sie es auf Ihren Startbildschirm.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Wischen Sie oben vom Bildschirmrand nach unten, um die Schnelleinstellungen zu öffnen.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Tippen Sie auf die Bearbeiten-Taste (bei den meisten Handys ein Stift).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Suchen Sie TransKey und ziehen Sie es nach oben zu Ihren Buttons.';
 }

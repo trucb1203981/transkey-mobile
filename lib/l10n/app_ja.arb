@@ -723,5 +723,20 @@
   "ttsDevice": "端末の音声（オフライン）",
   "ttsUnsupported": "選択したモードではこの言語の音声を利用できません。",
   "ttsFailed": "読み上げできません。接続を確認して再試行してください。",
-  "undo": "元に戻す"
+  "undo": "元に戻す",
+  "setupQuickTitle": "さらに速く",
+  "setupQuickSubtitle": "任意です。コピーしたばかりの文を、アプリを開かずにワンタップで翻訳できます。",
+  "setupQuickWidgetTitle": "ホーム画面の翻訳バー",
+  "setupQuickWidgetBody": "ホーム画面に置く小さなバーです。タップすると、コピーした文を翻訳したり、カメラを開いたりできます。",
+  "setupQuickTileTitle": "クイック設定のボタン",
+  "setupQuickTileBody": "画面の上から下へスワイプして、ボタンをタップします。どのアプリからでも使えます。",
+  "setupQuickAdd": "追加",
+  "setupQuickAdded": "追加済み",
+  "setupQuickManualTitle": "自分で追加する",
+  "setupQuickWidgetStep1": "ホーム画面の何もない場所を長押しします。",
+  "setupQuickWidgetStep2": "「ウィジェット」を選び、TransKey を探します。",
+  "setupQuickWidgetStep3": "タップするか、ホーム画面にドラッグします。",
+  "setupQuickTileStep1": "画面の上から下へスワイプして、クイック設定を開きます。",
+  "setupQuickTileStep2": "編集ボタン（多くの機種では鉛筆のマーク）をタップします。",
+  "setupQuickTileStep3": "TransKey を探して、ボタンの並びへ上にドラッグします。"
 }

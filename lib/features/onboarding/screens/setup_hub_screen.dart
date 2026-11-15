@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../providers/setup_status_provider.dart';
+import '../widgets/quick_entry_section.dart';
 import '../widgets/setup_pieces.dart';
 import 'setup_task_screen.dart';
 import '../../../shared/widgets/glass/glass_app_bar.dart';
@@ -108,6 +109,10 @@ class _SetupHubScreenState extends ConsumerState<SetupHubScreen>
                 height: 1.4,
               ),
             ),
+            // Optional extras come last so they never compete with the two
+            // real setup tasks above. Renders nothing off Android.
+            const SizedBox(height: 28),
+            const QuickEntrySection(),
           ],
         ),
       ),

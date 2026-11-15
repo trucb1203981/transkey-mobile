@@ -723,5 +723,20 @@
   "ttsDevice": "Gerätestimme (offline)",
   "ttsUnsupported": "Für diese Sprache ist im gewählten Modus keine Stimme verfügbar.",
   "ttsFailed": "Vorlesen fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
-  "undo": "Rückgängig"
+  "undo": "Rückgängig",
+  "setupQuickTitle": "Noch schneller",
+  "setupQuickSubtitle": "Optional. Übersetzen Sie das gerade Kopierte mit einem Fingertipp, ohne die App zu öffnen.",
+  "setupQuickWidgetTitle": "Übersetzungsleiste auf dem Startbildschirm",
+  "setupQuickWidgetBody": "Eine kleine Leiste auf Ihrem Startbildschirm. Tippen Sie darauf, um kopierten Text zu übersetzen oder die Kamera zu öffnen.",
+  "setupQuickTileTitle": "Button in den Schnelleinstellungen",
+  "setupQuickTileBody": "Wischen Sie oben vom Bildschirmrand nach unten und tippen Sie auf den Button, in jeder App.",
+  "setupQuickAdd": "Hinzufügen",
+  "setupQuickAdded": "Hinzugefügt",
+  "setupQuickManualTitle": "Selbst hinzufügen",
+  "setupQuickWidgetStep1": "Halten Sie eine freie Stelle auf Ihrem Startbildschirm gedrückt.",
+  "setupQuickWidgetStep2": "Wählen Sie Widgets und suchen Sie dann TransKey.",
+  "setupQuickWidgetStep3": "Tippen Sie darauf oder ziehen Sie es auf Ihren Startbildschirm.",
+  "setupQuickTileStep1": "Wischen Sie oben vom Bildschirmrand nach unten, um die Schnelleinstellungen zu öffnen.",
+  "setupQuickTileStep2": "Tippen Sie auf die Bearbeiten-Taste (bei den meisten Handys ein Stift).",
+  "setupQuickTileStep3": "Suchen Sie TransKey und ziehen Sie es nach oben zu Ihren Buttons."
 }

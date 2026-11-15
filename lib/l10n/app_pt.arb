@@ -723,5 +723,20 @@
   "ttsDevice": "Voz do dispositivo (offline)",
   "ttsUnsupported": "Este idioma não tem voz no modo selecionado.",
   "ttsFailed": "Não foi possível ler. Verifique a conexão e tente novamente.",
-  "undo": "Desfazer"
+  "undo": "Desfazer",
+  "setupQuickTitle": "Ainda mais rápido",
+  "setupQuickSubtitle": "Opcional. Traduza o que acabou de copiar com um toque, sem abrir o aplicativo.",
+  "setupQuickWidgetTitle": "Barra de tradução na tela inicial",
+  "setupQuickWidgetBody": "Uma barra pequena na sua tela inicial. Toque nela para traduzir o texto copiado ou abrir a câmera.",
+  "setupQuickTileTitle": "Botão nas configurações rápidas",
+  "setupQuickTileBody": "Deslize para baixo a partir do topo da tela e toque no botão, em qualquer aplicativo.",
+  "setupQuickAdd": "Adicionar",
+  "setupQuickAdded": "Adicionado",
+  "setupQuickManualTitle": "Adicione você mesmo",
+  "setupQuickWidgetStep1": "Toque e segure em um espaço vazio da tela inicial.",
+  "setupQuickWidgetStep2": "Escolha Widgets e procure o TransKey.",
+  "setupQuickWidgetStep3": "Toque nele ou arraste para a tela inicial.",
+  "setupQuickTileStep1": "Deslize para baixo a partir do topo da tela para abrir as configurações rápidas.",
+  "setupQuickTileStep2": "Toque no botão de editar (um lápis na maioria dos celulares).",
+  "setupQuickTileStep3": "Procure o TransKey e arraste para cima, junto dos seus botões."
 }

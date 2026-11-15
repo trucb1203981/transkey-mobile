@@ -363,6 +363,9 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // Setup screen: offer the home-screen widget and Quick Settings tile.
+        QuickEntryChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+
         // Check if launched from share intent
         handleIncomingIntent(intent)
     }

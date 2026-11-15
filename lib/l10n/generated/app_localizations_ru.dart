@@ -1863,4 +1863,58 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get undo => 'Отменить';
+
+  @override
+  String get setupQuickTitle => 'Ещё быстрее';
+
+  @override
+  String get setupQuickSubtitle =>
+      'По желанию. Переводите только что скопированный текст одним нажатием, не открывая приложение.';
+
+  @override
+  String get setupQuickWidgetTitle => 'Панель перевода на главном экране';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'Небольшая панель на главном экране. Нажмите на неё, чтобы перевести скопированный текст или открыть камеру.';
+
+  @override
+  String get setupQuickTileTitle => 'Кнопка в быстрых настройках';
+
+  @override
+  String get setupQuickTileBody =>
+      'Проведите пальцем вниз от верхнего края экрана и нажмите на кнопку, в любом приложении.';
+
+  @override
+  String get setupQuickAdd => 'Добавить';
+
+  @override
+  String get setupQuickAdded => 'Добавлено';
+
+  @override
+  String get setupQuickManualTitle => 'Добавьте сами';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Нажмите и удерживайте пустое место на главном экране.';
+
+  @override
+  String get setupQuickWidgetStep2 =>
+      'Выберите Виджеты, затем найдите TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Нажмите на него или перетащите на главный экран.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Проведите пальцем вниз от верхнего края экрана, чтобы открыть быстрые настройки.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Нажмите кнопку изменения (на большинстве телефонов это карандаш).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Найдите TransKey и перетащите вверх, к остальным кнопкам.';
 }

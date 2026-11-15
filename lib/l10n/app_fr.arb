@@ -723,5 +723,20 @@
   "ttsDevice": "Voix de l’appareil (hors ligne)",
   "ttsUnsupported": "Aucune voix pour cette langue dans le mode choisi.",
   "ttsFailed": "Lecture impossible. Vérifiez votre connexion et réessayez.",
-  "undo": "Annuler"
+  "undo": "Annuler",
+  "setupQuickTitle": "Encore plus rapide",
+  "setupQuickSubtitle": "Facultatif. Traduisez ce que vous venez de copier en un seul geste, sans ouvrir l'application.",
+  "setupQuickWidgetTitle": "Barre de traduction sur l'écran d'accueil",
+  "setupQuickWidgetBody": "Une petite barre sur votre écran d'accueil. Appuyez dessus pour traduire le texte copié ou ouvrir l'appareil photo.",
+  "setupQuickTileTitle": "Bouton dans les réglages rapides",
+  "setupQuickTileBody": "Faites glisser votre doigt depuis le haut de l'écran vers le bas, puis appuyez sur le bouton, dans n'importe quelle application.",
+  "setupQuickAdd": "Ajouter",
+  "setupQuickAdded": "Ajouté",
+  "setupQuickManualTitle": "Ajoutez-le vous-même",
+  "setupQuickWidgetStep1": "Maintenez le doigt sur un espace vide de votre écran d'accueil.",
+  "setupQuickWidgetStep2": "Choisissez Widgets, puis cherchez TransKey.",
+  "setupQuickWidgetStep3": "Appuyez dessus, ou faites-le glisser sur votre écran d'accueil.",
+  "setupQuickTileStep1": "Faites glisser votre doigt depuis le haut de l'écran vers le bas pour ouvrir les réglages rapides.",
+  "setupQuickTileStep2": "Appuyez sur le bouton de modification (un crayon sur la plupart des téléphones).",
+  "setupQuickTileStep3": "Cherchez TransKey et faites-le glisser vers le haut, avec vos boutons."
 }

@@ -723,5 +723,20 @@
   "ttsDevice": "Voce del dispositivo (offline)",
   "ttsUnsupported": "Nessuna voce per questa lingua nella modalità scelta.",
   "ttsFailed": "Lettura non riuscita. Controlla la connessione e riprova.",
-  "undo": "Annulla"
+  "undo": "Annulla",
+  "setupQuickTitle": "Ancora più veloce",
+  "setupQuickSubtitle": "Facoltativo. Traduca ciò che ha appena copiato con un solo tocco, senza aprire l'app.",
+  "setupQuickWidgetTitle": "Barra di traduzione nella schermata Home",
+  "setupQuickWidgetBody": "Una piccola barra nella sua schermata Home. La tocchi per tradurre il testo copiato o aprire la fotocamera.",
+  "setupQuickTileTitle": "Pulsante nelle impostazioni rapide",
+  "setupQuickTileBody": "Scorra verso il basso dalla parte superiore dello schermo e tocchi il pulsante, da qualsiasi app.",
+  "setupQuickAdd": "Aggiungi",
+  "setupQuickAdded": "Aggiunto",
+  "setupQuickManualTitle": "Aggiungilo da solo",
+  "setupQuickWidgetStep1": "Tocchi e tenga premuto un punto vuoto della schermata Home.",
+  "setupQuickWidgetStep2": "Scelga Widget, poi cerchi TransKey.",
+  "setupQuickWidgetStep3": "Lo tocchi, oppure lo trascini sulla schermata Home.",
+  "setupQuickTileStep1": "Scorra verso il basso dalla parte superiore dello schermo per aprire le impostazioni rapide.",
+  "setupQuickTileStep2": "Tocchi il pulsante di modifica (una matita sulla maggior parte dei telefoni).",
+  "setupQuickTileStep3": "Cerchi TransKey e lo trascini in alto, tra i suoi pulsanti."
 }

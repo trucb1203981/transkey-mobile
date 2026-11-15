@@ -208,6 +208,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                       onTap: () => context.push('/phrasebook'),
                     ),
                 ],
+                // Way back to the setup screen once both setup tasks are
+                // done: it also holds the optional home-screen widget and
+                // Quick Settings button, which are Android-only.
+                if (Platform.isAndroid)
+                  ListTile(
+                    leading: const Icon(Icons.bolt_outlined),
+                    title: Text(t.setupQuickTitle),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: () => context.push('/setup'),
+                  ),
 
                 const SizedBox(height: AppSpacing.md),
                 _sectionHeader(t.sectionLanguage),

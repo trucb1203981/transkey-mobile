@@ -1846,4 +1846,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get undo => 'تراجع';
+
+  @override
+  String get setupQuickTitle => 'أسرع من ذلك';
+
+  @override
+  String get setupQuickSubtitle =>
+      'اختياري. ترجم ما نسخته للتو بلمسة واحدة، دون فتح التطبيق.';
+
+  @override
+  String get setupQuickWidgetTitle => 'شريط الترجمة على الشاشة الرئيسية';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'شريط صغير على الشاشة الرئيسية. المسه لترجمة النص المنسوخ أو لفتح الكاميرا.';
+
+  @override
+  String get setupQuickTileTitle => 'زر في الإعدادات السريعة';
+
+  @override
+  String get setupQuickTileBody =>
+      'اسحب للأسفل من أعلى الشاشة ثم المس الزر، من أي تطبيق.';
+
+  @override
+  String get setupQuickAdd => 'إضافة';
+
+  @override
+  String get setupQuickAdded => 'تمت الإضافة';
+
+  @override
+  String get setupQuickManualTitle => 'أضفه بنفسك';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'المس مكانًا فارغًا في الشاشة الرئيسية مع الاستمرار.';
+
+  @override
+  String get setupQuickWidgetStep2 =>
+      'اختر التطبيقات المصغّرة، ثم ابحث عن TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 => 'المسه، أو اسحبه إلى الشاشة الرئيسية.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'اسحب للأسفل من أعلى الشاشة لفتح الإعدادات السريعة.';
+
+  @override
+  String get setupQuickTileStep2 => 'المس زر التعديل (قلم على معظم الهواتف).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'ابحث عن TransKey ثم اسحبه للأعلى إلى أزرارك.';
 }

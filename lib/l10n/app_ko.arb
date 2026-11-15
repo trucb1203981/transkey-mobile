@@ -723,5 +723,20 @@
   "ttsDevice": "기기 음성 (오프라인)",
   "ttsUnsupported": "선택한 모드에서 이 언어의 음성을 사용할 수 없습니다.",
   "ttsFailed": "읽을 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
-  "undo": "실행 취소"
+  "undo": "실행 취소",
+  "setupQuickTitle": "더 빠르게",
+  "setupQuickSubtitle": "선택 사항입니다. 방금 복사한 내용을 앱을 열지 않고 한 번만 눌러 번역할 수 있습니다.",
+  "setupQuickWidgetTitle": "홈 화면의 번역 바",
+  "setupQuickWidgetBody": "홈 화면에 놓는 작은 바입니다. 누르면 복사한 글을 번역하거나 카메라를 열 수 있습니다.",
+  "setupQuickTileTitle": "빠른 설정의 버튼",
+  "setupQuickTileBody": "화면 위에서 아래로 쓸어내린 다음 버튼을 누르세요. 어떤 앱에서든 쓸 수 있습니다.",
+  "setupQuickAdd": "추가",
+  "setupQuickAdded": "추가됨",
+  "setupQuickManualTitle": "직접 추가하기",
+  "setupQuickWidgetStep1": "홈 화면의 빈 곳을 길게 누르세요.",
+  "setupQuickWidgetStep2": "위젯을 선택한 다음 TransKey를 찾으세요.",
+  "setupQuickWidgetStep3": "눌러서 추가하거나 홈 화면으로 끌어다 놓으세요.",
+  "setupQuickTileStep1": "화면 위에서 아래로 쓸어내려 빠른 설정을 여세요.",
+  "setupQuickTileStep2": "편집 버튼(대부분의 휴대폰에서는 연필 모양)을 누르세요.",
+  "setupQuickTileStep3": "TransKey를 찾아 버튼이 있는 위쪽으로 끌어다 놓으세요."
 }

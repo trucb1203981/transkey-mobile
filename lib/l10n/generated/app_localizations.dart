@@ -3487,6 +3487,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// No description provided for @setupQuickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Even faster'**
+  String get setupQuickTitle;
+
+  /// No description provided for @setupQuickSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Translate what you just copied in one tap, without opening the app.'**
+  String get setupQuickSubtitle;
+
+  /// No description provided for @setupQuickWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate bar on your home screen'**
+  String get setupQuickWidgetTitle;
+
+  /// No description provided for @setupQuickWidgetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A small bar on your home screen. Tap it to translate copied text or open the camera.'**
+  String get setupQuickWidgetBody;
+
+  /// No description provided for @setupQuickTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Button in quick settings'**
+  String get setupQuickTileTitle;
+
+  /// No description provided for @setupQuickTileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down from the top of the screen and tap it, from any app.'**
+  String get setupQuickTileBody;
+
+  /// No description provided for @setupQuickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get setupQuickAdd;
+
+  /// No description provided for @setupQuickAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get setupQuickAdded;
+
+  /// No description provided for @setupQuickManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it yourself'**
+  String get setupQuickManualTitle;
+
+  /// No description provided for @setupQuickWidgetStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an empty spot on your home screen.'**
+  String get setupQuickWidgetStep1;
+
+  /// No description provided for @setupQuickWidgetStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Widgets, then find TransKey.'**
+  String get setupQuickWidgetStep2;
+
+  /// No description provided for @setupQuickWidgetStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap it, or drag it onto your home screen.'**
+  String get setupQuickWidgetStep3;
+
+  /// No description provided for @setupQuickTileStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down from the top of the screen to open quick settings.'**
+  String get setupQuickTileStep1;
+
+  /// No description provided for @setupQuickTileStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the edit button (a pencil on most phones).'**
+  String get setupQuickTileStep2;
+
+  /// No description provided for @setupQuickTileStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Find TransKey and drag it up into your buttons.'**
+  String get setupQuickTileStep3;
 }
 
 class _AppLocalizationsDelegate

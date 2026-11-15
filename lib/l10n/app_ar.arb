@@ -723,5 +723,20 @@
   "ttsDevice": "صوت الجهاز (دون اتصال)",
   "ttsUnsupported": "لا يوجد صوت لهذه اللغة في الوضع المحدد.",
   "ttsFailed": "تعذرت القراءة. تحقق من الاتصال وحاول مرة أخرى.",
-  "undo": "تراجع"
+  "undo": "تراجع",
+  "setupQuickTitle": "أسرع من ذلك",
+  "setupQuickSubtitle": "اختياري. ترجم ما نسخته للتو بلمسة واحدة، دون فتح التطبيق.",
+  "setupQuickWidgetTitle": "شريط الترجمة على الشاشة الرئيسية",
+  "setupQuickWidgetBody": "شريط صغير على الشاشة الرئيسية. المسه لترجمة النص المنسوخ أو لفتح الكاميرا.",
+  "setupQuickTileTitle": "زر في الإعدادات السريعة",
+  "setupQuickTileBody": "اسحب للأسفل من أعلى الشاشة ثم المس الزر، من أي تطبيق.",
+  "setupQuickAdd": "إضافة",
+  "setupQuickAdded": "تمت الإضافة",
+  "setupQuickManualTitle": "أضفه بنفسك",
+  "setupQuickWidgetStep1": "المس مكانًا فارغًا في الشاشة الرئيسية مع الاستمرار.",
+  "setupQuickWidgetStep2": "اختر التطبيقات المصغّرة، ثم ابحث عن TransKey.",
+  "setupQuickWidgetStep3": "المسه، أو اسحبه إلى الشاشة الرئيسية.",
+  "setupQuickTileStep1": "اسحب للأسفل من أعلى الشاشة لفتح الإعدادات السريعة.",
+  "setupQuickTileStep2": "المس زر التعديل (قلم على معظم الهواتف).",
+  "setupQuickTileStep3": "ابحث عن TransKey ثم اسحبه للأعلى إلى أزرارك."
 }

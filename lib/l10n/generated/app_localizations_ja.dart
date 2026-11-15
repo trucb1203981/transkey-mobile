@@ -1773,4 +1773,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get undo => '元に戻す';
+
+  @override
+  String get setupQuickTitle => 'さらに速く';
+
+  @override
+  String get setupQuickSubtitle => '任意です。コピーしたばかりの文を、アプリを開かずにワンタップで翻訳できます。';
+
+  @override
+  String get setupQuickWidgetTitle => 'ホーム画面の翻訳バー';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'ホーム画面に置く小さなバーです。タップすると、コピーした文を翻訳したり、カメラを開いたりできます。';
+
+  @override
+  String get setupQuickTileTitle => 'クイック設定のボタン';
+
+  @override
+  String get setupQuickTileBody => '画面の上から下へスワイプして、ボタンをタップします。どのアプリからでも使えます。';
+
+  @override
+  String get setupQuickAdd => '追加';
+
+  @override
+  String get setupQuickAdded => '追加済み';
+
+  @override
+  String get setupQuickManualTitle => '自分で追加する';
+
+  @override
+  String get setupQuickWidgetStep1 => 'ホーム画面の何もない場所を長押しします。';
+
+  @override
+  String get setupQuickWidgetStep2 => '「ウィジェット」を選び、TransKey を探します。';
+
+  @override
+  String get setupQuickWidgetStep3 => 'タップするか、ホーム画面にドラッグします。';
+
+  @override
+  String get setupQuickTileStep1 => '画面の上から下へスワイプして、クイック設定を開きます。';
+
+  @override
+  String get setupQuickTileStep2 => '編集ボタン（多くの機種では鉛筆のマーク）をタップします。';
+
+  @override
+  String get setupQuickTileStep3 => 'TransKey を探して、ボタンの並びへ上にドラッグします。';
 }

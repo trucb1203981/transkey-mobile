@@ -1836,4 +1836,54 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get undo => 'เลิกทำ';
+
+  @override
+  String get setupQuickTitle => 'เร็วขึ้นอีก';
+
+  @override
+  String get setupQuickSubtitle =>
+      'ไม่บังคับ แปลข้อความที่เพิ่งคัดลอกได้ด้วยการแตะครั้งเดียว โดยไม่ต้องเปิดแอป';
+
+  @override
+  String get setupQuickWidgetTitle => 'แถบแปลบนหน้าจอหลัก';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'แถบเล็ก ๆ บนหน้าจอหลัก แตะเพื่อแปลข้อความที่คัดลอก หรือเปิดกล้อง';
+
+  @override
+  String get setupQuickTileTitle => 'ปุ่มในการตั้งค่าด่วน';
+
+  @override
+  String get setupQuickTileBody =>
+      'ปัดลงจากด้านบนของหน้าจอ แล้วแตะที่ปุ่ม ใช้ได้จากทุกแอป';
+
+  @override
+  String get setupQuickAdd => 'เพิ่ม';
+
+  @override
+  String get setupQuickAdded => 'เพิ่มแล้ว';
+
+  @override
+  String get setupQuickManualTitle => 'เพิ่มเอง';
+
+  @override
+  String get setupQuickWidgetStep1 => 'แตะค้างที่ว่างบนหน้าจอหลัก';
+
+  @override
+  String get setupQuickWidgetStep2 => 'เลือกวิดเจ็ต แล้วหา TransKey';
+
+  @override
+  String get setupQuickWidgetStep3 => 'แตะที่วิดเจ็ต หรือลากไปวางบนหน้าจอหลัก';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'ปัดลงจากด้านบนของหน้าจอเพื่อเปิดการตั้งค่าด่วน';
+
+  @override
+  String get setupQuickTileStep2 => 'แตะปุ่มแก้ไข (ส่วนใหญ่เป็นรูปดินสอ)';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'หา TransKey แล้วลากขึ้นไปวางไว้ในกลุ่มปุ่มของคุณ';
 }

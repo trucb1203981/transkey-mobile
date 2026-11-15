@@ -723,5 +723,20 @@
   "ttsDevice": "เสียงในอุปกรณ์ (ออฟไลน์)",
   "ttsUnsupported": "ภาษานี้ไม่มีเสียงในโหมดที่เลือก",
   "ttsFailed": "ไม่สามารถอ่านได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-  "undo": "เลิกทำ"
+  "undo": "เลิกทำ",
+  "setupQuickTitle": "เร็วขึ้นอีก",
+  "setupQuickSubtitle": "ไม่บังคับ แปลข้อความที่เพิ่งคัดลอกได้ด้วยการแตะครั้งเดียว โดยไม่ต้องเปิดแอป",
+  "setupQuickWidgetTitle": "แถบแปลบนหน้าจอหลัก",
+  "setupQuickWidgetBody": "แถบเล็ก ๆ บนหน้าจอหลัก แตะเพื่อแปลข้อความที่คัดลอก หรือเปิดกล้อง",
+  "setupQuickTileTitle": "ปุ่มในการตั้งค่าด่วน",
+  "setupQuickTileBody": "ปัดลงจากด้านบนของหน้าจอ แล้วแตะที่ปุ่ม ใช้ได้จากทุกแอป",
+  "setupQuickAdd": "เพิ่ม",
+  "setupQuickAdded": "เพิ่มแล้ว",
+  "setupQuickManualTitle": "เพิ่มเอง",
+  "setupQuickWidgetStep1": "แตะค้างที่ว่างบนหน้าจอหลัก",
+  "setupQuickWidgetStep2": "เลือกวิดเจ็ต แล้วหา TransKey",
+  "setupQuickWidgetStep3": "แตะที่วิดเจ็ต หรือลากไปวางบนหน้าจอหลัก",
+  "setupQuickTileStep1": "ปัดลงจากด้านบนของหน้าจอเพื่อเปิดการตั้งค่าด่วน",
+  "setupQuickTileStep2": "แตะปุ่มแก้ไข (ส่วนใหญ่เป็นรูปดินสอ)",
+  "setupQuickTileStep3": "หา TransKey แล้วลากขึ้นไปวางไว้ในกลุ่มปุ่มของคุณ"
 }

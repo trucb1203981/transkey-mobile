@@ -1854,4 +1854,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get setupQuickTitle => 'Even faster';
+
+  @override
+  String get setupQuickSubtitle =>
+      'Optional. Translate what you just copied in one tap, without opening the app.';
+
+  @override
+  String get setupQuickWidgetTitle => 'Translate bar on your home screen';
+
+  @override
+  String get setupQuickWidgetBody =>
+      'A small bar on your home screen. Tap it to translate copied text or open the camera.';
+
+  @override
+  String get setupQuickTileTitle => 'Button in quick settings';
+
+  @override
+  String get setupQuickTileBody =>
+      'Swipe down from the top of the screen and tap it, from any app.';
+
+  @override
+  String get setupQuickAdd => 'Add';
+
+  @override
+  String get setupQuickAdded => 'Added';
+
+  @override
+  String get setupQuickManualTitle => 'Add it yourself';
+
+  @override
+  String get setupQuickWidgetStep1 =>
+      'Touch and hold an empty spot on your home screen.';
+
+  @override
+  String get setupQuickWidgetStep2 => 'Choose Widgets, then find TransKey.';
+
+  @override
+  String get setupQuickWidgetStep3 =>
+      'Tap it, or drag it onto your home screen.';
+
+  @override
+  String get setupQuickTileStep1 =>
+      'Swipe down from the top of the screen to open quick settings.';
+
+  @override
+  String get setupQuickTileStep2 =>
+      'Tap the edit button (a pencil on most phones).';
+
+  @override
+  String get setupQuickTileStep3 =>
+      'Find TransKey and drag it up into your buttons.';
 }

@@ -723,5 +723,20 @@
   "ttsDevice": "设备语音（离线）",
   "ttsUnsupported": "所选模式暂不支持此语言的语音。",
   "ttsFailed": "无法朗读，请检查网络连接后重试。",
-  "undo": "撤销"
+  "undo": "撤销",
+  "setupQuickTitle": "更快一步",
+  "setupQuickSubtitle": "可选。不用打开应用，轻点一下就能翻译刚复制的内容。",
+  "setupQuickWidgetTitle": "主屏幕上的翻译栏",
+  "setupQuickWidgetBody": "主屏幕上的一个小栏。点一下，就能翻译复制的文字或打开相机。",
+  "setupQuickTileTitle": "快捷设置里的按钮",
+  "setupQuickTileBody": "从屏幕顶部向下滑，再点这个按钮，在任何应用里都能用。",
+  "setupQuickAdd": "添加",
+  "setupQuickAdded": "已添加",
+  "setupQuickManualTitle": "自己添加",
+  "setupQuickWidgetStep1": "长按主屏幕上的空白处。",
+  "setupQuickWidgetStep2": "选择“小组件”，然后找到 TransKey。",
+  "setupQuickWidgetStep3": "点一下它，或把它拖到主屏幕上。",
+  "setupQuickTileStep1": "从屏幕顶部向下滑，打开快捷设置。",
+  "setupQuickTileStep2": "点编辑按钮（多数手机上是铅笔图标）。",
+  "setupQuickTileStep3": "找到 TransKey，把它向上拖进你的按钮区域。"
 }
