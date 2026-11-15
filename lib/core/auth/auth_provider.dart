@@ -10,6 +10,7 @@ import '../../features/settings/providers/devices_provider.dart';
 import '../../features/settings/providers/subscription_provider.dart';
 import '../../features/translate/providers/features_provider.dart';
 import '../../features/translate/providers/translate_provider.dart';
+import '../../features/translate/services/bubble_translate_cache.dart';
 import '../../features/upgrade/providers/usage_provider.dart';
 import '../api/dio_client.dart';
 import '../tracking/tracking_provider.dart';
@@ -169,6 +170,10 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     // above, so the refetch uses the new token; on logout the doomed 401 is
     // swallowed by fetch()'s catch (keeps prior flags).
     unawaited(ref.read(featuresProvider.notifier).refresh());
+    // The shared translate cache (bubble / keyboard / in-app) holds results
+    // that can carry paid-only fields; it must never outlive the identity
+    // that paid for them (logout, forced logout, account switch, plan change).
+    unawaited(BubbleTranslateCache.clearAll());
   }
 
   Future<void> login({
@@ -431,7 +436,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       );
 
       final newToken = response.data['accessToken'] as String;
-      final expiresAt = response.data['expiresAt'] as String?;
+      // Accept both shapes the backend has returned (ISO string, epoch ms),
+      // same as the 401 interceptor in dio_client.dart.
+      final expiresAtRaw = response.data['expiresAt'];
+      final expiresAt = expiresAtRaw is num
+          ? DateTime.fromMillisecondsSinceEpoch(expiresAtRaw.toInt())
+              .toIso8601String()
+          : expiresAtRaw as String?;
       final updated = session.copyWith(
         accessToken: newToken,
         expiresAt: expiresAt,
@@ -439,6 +450,8 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
       await sessionStore.save(updated);
       _invalidateApiSessionCache();
+      // The iOS extensions read the token from the App Group.
+      await _syncToAppGroup(updated);
       // No invalidate — token refresh keeps the same user identity.
       state = AsyncData(AuthState(isLoggedIn: true, session: updated));
     } catch (e) {
@@ -494,6 +507,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     _invalidateUserScopedProviders();
     await _syncToAppGroup(session);
     state = AsyncData(AuthState(isLoggedIn: true, session: session));
+  }
+
+  /// Mirror the stored session to the App Group after the API client
+  /// refreshed the token on a 401 (it saves to the store itself).
+  Future<void> syncStoredSessionToAppGroup() async {
+    final session = await ref.read(sessionStoreProvider).load();
+    if (session != null) await _syncToAppGroup(session);
   }
 
   Future<void> _syncToAppGroup(AuthSession session) async {

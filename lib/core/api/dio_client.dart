@@ -32,6 +32,7 @@ class ApiClient {
     required DeviceIdService deviceId,
     required SessionStore sessionStore,
     required void Function() onAuthFailed,
+    void Function()? onTokenRefreshed,
   })  : _deviceId = deviceId,
         _sessionStore = sessionStore,
         _onAuthFailed = onAuthFailed {
@@ -57,7 +58,10 @@ class ApiClient {
         dio: _dio,
         sessionStore: _sessionStore,
         onAuthFailed: _onAuthFailed,
-        onSessionChanged: () => _headers.invalidateSessionCache(),
+        onSessionChanged: () {
+          _headers.invalidateSessionCache();
+          onTokenRefreshed?.call();
+        },
       ),
       _RetryInterceptor(dio: _dio),
     ]);
@@ -409,6 +413,12 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     sessionStore: ref.watch(sessionStoreProvider),
     onAuthFailed: () {
       ref.read(authStateProvider.notifier).forceLogout();
+    },
+    // The iOS keyboard and share extensions read the token from the App
+    // Group and cannot refresh it themselves: without this they keep sending
+    // the old one and report "session expired" until the next login.
+    onTokenRefreshed: () {
+      ref.read(authStateProvider.notifier).syncStoredSessionToAppGroup();
     },
   );
 });
