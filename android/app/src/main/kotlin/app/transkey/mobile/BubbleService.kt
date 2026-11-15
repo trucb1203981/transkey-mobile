@@ -167,7 +167,7 @@ class BubbleService : Service() {
             "en", "vi", "fr", "de", "es", "pt", "it", "nl", "sv", "da",
             "no", "fi", "pl", "cs", "ro", "hu", "tr",
             // CJK / SEA
-            "ja", "zh", "ko", "th", "id", "ms", "fil",
+            "ja", "zh", "zh-TW", "ko", "th", "id", "ms", "fil",
             // Cyrillic / Hebrew / Greek / Arabic / Indic (vision path)
             "ru", "uk", "el", "he", "ar", "hi",
         )
@@ -190,7 +190,8 @@ class BubbleService : Service() {
             "pl" to "Polish", "cs" to "Czech", "ro" to "Romanian",
             "hu" to "Hungarian", "tr" to "Turkish",
             // CJK / SEA
-            "ja" to "Japanese", "zh" to "Chinese", "ko" to "Korean",
+            "ja" to "Japanese", "zh" to "Chinese (Simplified)",
+            "zh-TW" to "Chinese (Traditional)", "ko" to "Korean",
             "th" to "Thai", "id" to "Indonesian", "ms" to "Malay",
             "fil" to "Filipino",
             // Cyrillic / Hebrew / Greek / Arabic / Indic
@@ -281,8 +282,14 @@ class BubbleService : Service() {
                 for (i in 0 until arr.length()) {
                     val obj = arr.getJSONObject(i)
                     val code = obj.optString("code").takeIf { it.isNotBlank() } ?: continue
-                    labels[code] = obj.optString("label").takeIf { it.isNotBlank() } ?: code
+                    labels[code] = when (code) {
+                        "zh", "zh-TW" -> LANG_LABELS.getValue(code)
+                        else -> obj.optString("label").takeIf { it.isNotBlank() } ?: code
+                    }
                     codes.add(code)
+                }
+                if (codes.contains("zh") && codes.remove("zh-TW")) {
+                    codes.add(codes.indexOf("zh") + 1, "zh-TW")
                 }
                 if (codes.isEmpty()) null else Pair(codes, labels)
             } catch (e: Throwable) {

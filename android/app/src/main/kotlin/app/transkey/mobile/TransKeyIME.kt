@@ -47,7 +47,10 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     private val chunjiin = ChunjiinComposer()
     private val kana = KanaComposer()
     private val kanjiConv by lazy { KanaKanjiConverter(this) }
-    private val pinyinConv by lazy { PinyinHanziConverter(this) }
+    private val simplifiedPinyin by lazy { PinyinHanziConverter(this) }
+    private val traditionalPinyin by lazy { PinyinHanziConverter(this, traditional = true) }
+    private val pinyinConv: PinyinHanziConverter
+        get() = if (mode == Mode.ZH_TW) traditionalPinyin else simplifiedPinyin
     // Japanese kana->kanji conversion (henkan) session: space starts/cycles
     // candidates, enter/tap/next-key commits the highlighted one.
     private var jaConverting = false
@@ -75,7 +78,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     // QWERTY layout and type direct; the European ones add accent input via a
     // long-press popup (see accentLabelsFor / GboardKeyboardView.accentProvider).
     private enum class Mode {
-        EN, VI, VI_VNI, DE, ES, FR, ID, IT, PT, RU, RU_PHON, AR, TH, KO, KO_CHUN, JA, JA_FLICK, ZH
+        EN, VI, VI_VNI, DE, ES, FR, ID, IT, PT, RU, RU_PHON, AR, TH, KO, KO_CHUN, JA, JA_FLICK, ZH, ZH_TW
     }
     private var mode: Mode = Mode.EN
 
@@ -411,26 +414,31 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         return if (resources.configuration.locales.get(0).language == "vi") Mode.VI else Mode.EN
     }
 
-    private fun modeId(m: Mode) = m.name.lowercase()
+    private fun modeId(m: Mode) = if (m == Mode.ZH_TW) "zh-TW" else m.name.lowercase()
     private fun modeFromId(id: String): Mode? =
-        Mode.values().firstOrNull { it.name.equals(id.trim(), ignoreCase = true) }
+        Mode.values().firstOrNull { modeId(it).equals(id.trim(), ignoreCase = true) ||
+            it.name.equals(id.trim(), ignoreCase = true) }
 
     /** Native space-bar / toast label for each input language. */
     private fun modeLabel(m: Mode): String = when (m) {
-        Mode.VI -> "Tiếng Việt (Telex)"
-        Mode.VI_VNI -> "Tiếng Việt (VNI)"
-        Mode.DE -> "Deutsch"
-        Mode.ES -> "Español"
-        Mode.FR -> "Français"
-        Mode.ID -> "Bahasa Indonesia"
-        Mode.IT -> "Italiano"
-        Mode.PT -> "Português"
-        Mode.RU, Mode.RU_PHON -> "Русский"
-        Mode.AR -> "العربية"
-        Mode.KO, Mode.KO_CHUN -> "한국어"
-        Mode.JA, Mode.JA_FLICK -> "日本語"
-        Mode.ZH -> "中文"
-        Mode.TH -> "ไทย"
+        Mode.VI -> "Vietnamese (Telex)"
+        Mode.VI_VNI -> "Vietnamese (VNI)"
+        Mode.DE -> "German"
+        Mode.ES -> "Spanish"
+        Mode.FR -> "French"
+        Mode.ID -> "Indonesian"
+        Mode.IT -> "Italian"
+        Mode.PT -> "Portuguese"
+        Mode.RU -> "Russian (Standard)"
+        Mode.RU_PHON -> "Russian (Phonetic)"
+        Mode.AR -> "Arabic"
+        Mode.KO -> "Korean (2-set)"
+        Mode.KO_CHUN -> "Korean (Cheonjiin)"
+        Mode.JA -> "Japanese (Romaji)"
+        Mode.JA_FLICK -> "Japanese (Flick)"
+        Mode.ZH -> "Chinese (Simplified)"
+        Mode.ZH_TW -> "Chinese (Traditional)"
+        Mode.TH -> "Thai"
         else -> "English"
     }
 
@@ -658,28 +666,17 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
      * (Gboard-style), with each language's variants grouped together.
      */
     // Picker order: EN + VI pinned first (app convention), then by global speaker
-    // count. Labels follow the Gboard convention: native autonym + the layout/
-    // input variant in parentheses (kept consistent across JA/KO/RU).
+    // count. English names make each language and input variant identifiable
+    // even when the user cannot read that language's script.
     private fun inputLangOptions(): List<Pair<String, String>> = listOf(
-        modeId(Mode.EN) to "English",
-        modeId(Mode.VI) to "Tiếng Việt (Telex)",
-        modeId(Mode.VI_VNI) to "Tiếng Việt (VNI)",
-        modeId(Mode.ZH) to "中文 (拼音)",
-        modeId(Mode.ES) to "Español",
-        modeId(Mode.FR) to "Français",
-        modeId(Mode.AR) to "العربية",
-        modeId(Mode.PT) to "Português",
-        modeId(Mode.RU) to "Русский (ЙЦУКЕН)",
-        modeId(Mode.RU_PHON) to "Русский (фонетический)",
-        modeId(Mode.ID) to "Bahasa Indonesia",
-        modeId(Mode.DE) to "Deutsch",
-        modeId(Mode.JA) to "日本語 (Romaji)",
-        modeId(Mode.JA_FLICK) to "日本語 (フリック)",
-        modeId(Mode.KO) to "한국어 (두벌식)",
-        modeId(Mode.KO_CHUN) to "한국어 (천지인)",
-        modeId(Mode.IT) to "Italiano",
-        modeId(Mode.TH) to "ไทย",
-    )
+        Mode.EN, Mode.VI, Mode.VI_VNI, Mode.ZH, Mode.ZH_TW,
+        Mode.ES, Mode.FR, Mode.AR, Mode.PT, Mode.RU, Mode.RU_PHON,
+        Mode.ID, Mode.DE, Mode.JA, Mode.JA_FLICK, Mode.KO, Mode.KO_CHUN,
+        Mode.IT, Mode.TH,
+    ).map { mode ->
+        val label = modeLabel(mode)
+        modeId(mode) to if (mode == Mode.ZH || mode == Mode.ZH_TW) "$label - Pinyin" else label
+    }
 
     /**
      * Globe long-press: pick any input language. The pick becomes the active
@@ -1257,7 +1254,10 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     /** Pre-load the CJK dictionary off the key-press thread when entering JA/ZH. */
     private fun prewarmJa() {
         if (isJa() && !kanjiConv.isReady) Thread { kanjiConv.ensureLoaded() }.start()
-        if (isZh() && !pinyinConv.isReady) Thread { pinyinConv.ensureLoaded() }.start()
+        if (isZh()) {
+            val conv = pinyinConv
+            if (!conv.isReady) Thread { conv.ensureLoaded() }.start()
+        }
     }
 
     /**
@@ -1340,7 +1340,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
 
     // ── Chinese pinyin -> hanzi ──
 
-    private fun isZh() = mode == Mode.ZH
+    private fun isZh() = mode == Mode.ZH || mode == Mode.ZH_TW
 
     /** Append a pinyin letter and refresh the live hanzi candidates. */
     private fun handlePinyin(ic: android.view.inputmethod.InputConnection, ch: Char) {
@@ -1364,12 +1364,14 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // sequence; run off-thread on the shared executor and drop the result
         // if a newer keystroke superseded it or the user left ZH meanwhile.
         val query = pinyin.toString()
+        val lookupMode = mode
+        val conv = pinyinConv
         suggestExecutor.execute {
             // Drop superseded work before SQLite, not only after it finishes.
             if (seq != suggestSeq.get()) return@execute
-            val cands = pinyinConv.convert(query)
+            val cands = conv.convert(query)
             mainHandler.post {
-                if (seq != suggestSeq.get() || !isZh() || pinyin.toString() != query) return@post
+                if (seq != suggestSeq.get() || mode != lookupMode || pinyin.toString() != query) return@post
                 zhCandidates = cands
                 zhCandidatesQuery = query
                 suggestionStrip?.setCandidates(
@@ -1415,7 +1417,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     ) {
         clearUndo() // a manual edit invalidates the post-action undo snapshot
         if (jaConverting) commitCandidate(ic) // a new char finalizes the conversion
-        if (mode == Mode.ZH && (ch in 'a'..'z' || ch in 'A'..'Z')) {
+        if (isZh() && (ch in 'a'..'z' || ch in 'A'..'Z')) {
             // Chinese: accumulate latin pinyin with live hanzi candidates.
             handlePinyin(ic, ch)
             return
@@ -1482,7 +1484,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     private fun handleBackspace(ic: android.view.inputmethod.InputConnection) {
         clearUndo() // a manual edit invalidates the post-action undo snapshot
         if (jaConverting) { cancelConversion(ic); return } // back to editing the kana
-        if (mode == Mode.ZH && pinyin.isNotEmpty()) {
+        if (isZh() && pinyin.isNotEmpty()) {
             pinyin.deleteCharAt(pinyin.length - 1)
             if (pinyin.isEmpty()) { ic.setComposingText("", 1); ic.finishComposingText(); zhCandidates = emptyList(); clearSuggestions() }
             else { ic.setComposingText(pinyin, 1); refreshZhCandidates() }
@@ -1558,7 +1560,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // newline / editor action) - the Japanese henkan convention.
         if (jaConverting) { commitCandidate(ic); return }
         // Chinese: Enter commits the raw pinyin (latin) as typed.
-        if (mode == Mode.ZH && pinyin.isNotEmpty()) { commitZh(ic, pinyin.toString()); return }
+        if (isZh() && pinyin.isNotEmpty()) { commitZh(ic, pinyin.toString()); return }
         commitComposed(ic)
         val editorInfo = currentInputEditorInfo
         val actionId = editorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION) ?: 0
@@ -1584,7 +1586,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             endConversion()
             return
         }
-        if (mode == Mode.ZH) {
+        if (isZh()) {
             // Finalize the top hanzi candidate (or the raw pinyin if none).
             if (pinyin.isNotEmpty()) {
                 commitZh(ic, zhTopCandidate())
@@ -2760,7 +2762,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // Korean/Arabic/Japanese have no capital case; for KO a stray one-shot
         // Shift would wrongly produce a tense jamo, so never auto-cap there.
         if (mode == Mode.KO || mode == Mode.KO_CHUN || mode == Mode.AR ||
-            mode == Mode.JA || mode == Mode.JA_FLICK || mode == Mode.ZH
+            mode == Mode.JA || mode == Mode.JA_FLICK || isZh()
         ) return
         if (!autocapEnabled || shift != Shift.NONE) return
         val ic = currentInputConnection ?: return

@@ -14,14 +14,18 @@ import java.io.File
  * greedy longest-prefix segmentation - all ranked by frequency. A downloaded
  * larger pack (filesDir/zhdict_large.db) supersedes the bundled one.
  */
-class PinyinHanziConverter(private val context: Context) {
+class PinyinHanziConverter(
+    private val context: Context,
+    private val traditional: Boolean = false,
+) {
+    private val asset = if (traditional) "zhdict_traditional.db" else "zhdict.db"
+    private val versionFile = if (traditional) "zhdict_traditional.ver" else "zhdict.ver"
 
     @Volatile private var db: SQLiteDatabase? = null
     @Volatile private var syllables: Set<String> = emptySet()
     val isReady: Boolean get() = db != null
 
     companion object {
-        private const val ASSET = "zhdict.db"
         private const val VER = "2"               // syllable table added
         private const val LARGE = "zhdict_large.db"
         private const val MAX_SYL_LEN = 6         // longest pinyin syllable (e.g. zhuang)
@@ -33,7 +37,8 @@ class PinyinHanziConverter(private val context: Context) {
         synchronized(this) {
             if (db != null) return
             val large = File(context.filesDir, LARGE)
-            val target = if (large.exists()) large else copyBundled()
+            // Existing downloadable packs contain Simplified hanzi only.
+            val target = if (!traditional && large.exists()) large else copyBundled()
             db = runCatching {
                 SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
             }.getOrNull()
@@ -42,11 +47,11 @@ class PinyinHanziConverter(private val context: Context) {
     }
 
     private fun copyBundled(): File {
-        val out = File(context.filesDir, ASSET)
-        val ver = File(context.filesDir, "zhdict.ver")
+        val out = File(context.filesDir, asset)
+        val ver = File(context.filesDir, versionFile)
         if (out.exists() && ver.exists() && ver.readText() == VER) return out
         runCatching {
-            context.assets.open(ASSET).use { input -> out.outputStream().use { input.copyTo(it) } }
+            context.assets.open(asset).use { input -> out.outputStream().use { input.copyTo(it) } }
             ver.writeText(VER)
         }
         return out
