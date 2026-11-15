@@ -72,14 +72,35 @@ object QuickEntry {
         }
     }
 
+    /** UI locales the app ships. MUST match _supportedUiLangs in locale_provider.dart. */
+    private val APP_UI_LANGS = setOf(
+        "en", "vi", "ar", "de", "es", "fr", "id", "it", "ja", "ko", "pt", "ru", "th", "zh",
+    )
+
+    /**
+     * The app UI language for native surfaces: the user's explicit choice
+     * (`tk_ui_locale`), otherwise the DEVICE language when we ship it,
+     * otherwise English. Same rule as the Dart LocaleNotifier and the
+     * keyboard, so the app, keyboard and bubble never disagree on first run.
+     */
+    fun uiLocaleCode(context: Context): String {
+        val stored = context
+            .getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getString("flutter.tk_ui_locale", null)
+        if (!stored.isNullOrEmpty()) return stored
+        // applicationContext: a caller may pass a context already localized.
+        var lang = context.applicationContext.resources.configuration.locales.get(0).language
+        if (lang == "in") lang = "id" // Java reports Indonesian as legacy "in"
+        return if (lang in APP_UI_LANGS) lang else "en"
+    }
+
     /**
      * Resolve a string in the in-app UI language (`tk_ui_locale`), matching
      * BubbleService.refreshLocale, so a toast does not follow the system
      * locale when the user picked another language inside the app.
      */
     fun localizedString(context: Context, @StringRes resId: Int): String {
-        val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-        val code = prefs.getString("flutter.tk_ui_locale", null) ?: "en"
+        val code = uiLocaleCode(context)
         val config = Configuration(context.resources.configuration)
         config.setLocale(Locale.forLanguageTag(code))
         return context.createConfigurationContext(config).getString(resId)

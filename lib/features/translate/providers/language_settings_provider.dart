@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/auth/app_group_bridge.dart';
+import '../models/language.dart';
 
 const _kSourceLangKey = 'tk_source_lang';
 const _kTargetLangKey = 'tk_target_lang';
@@ -9,6 +11,46 @@ const _kRecentTargetsKey = 'tk_recent_target_langs';
 const _kDefaultSourceLang = 'auto';
 const _kDefaultTargetLang = 'en';
 const _kRecentTargetsMax = 4;
+
+/// The target language a NEW user most likely wants: the language of their
+/// phone, when we can translate into it. A hard-coded English default made a
+/// Vietnamese user's first translation of an English message come back as the
+/// same English text.
+String defaultTargetLangFor(Locale device) {
+  var code = device.languageCode.toLowerCase();
+  if (code == 'in') code = 'id'; // legacy code some Android builds report
+  if (code == 'zh') {
+    final region = device.countryCode?.toUpperCase();
+    final traditional = device.scriptCode == 'Hant' ||
+        (device.scriptCode == null &&
+            (region == 'TW' || region == 'HK' || region == 'MO'));
+    return traditional ? 'zh-TW' : 'zh';
+  }
+  final supported = code != _kDefaultSourceLang &&
+      kSupportedLanguages.any((l) => l.code == code);
+  return supported ? code : _kDefaultTargetLang;
+}
+
+/// True when this install has translated before. Such a user has been living
+/// with the old English default, possibly on purpose (writing to foreigners),
+/// so an app update must not flip their target under them.
+bool _hasTranslatedBefore(SharedPreferences prefs) {
+  if ((prefs.getString('tk_last_source_text') ?? '').isNotEmpty) return true;
+  return prefs.getKeys().any((k) => k.startsWith('tk_history_'));
+}
+
+/// Stored target, or on first use the device-language default. The default is
+/// PERSISTED because the native keyboard and bubble read this key straight
+/// from SharedPreferences with their own English fallback.
+Future<String> _resolveTargetLang(SharedPreferences prefs) async {
+  final stored = prefs.getString(_kTargetLangKey);
+  if (stored != null && stored.isNotEmpty) return stored;
+  final initial = _hasTranslatedBefore(prefs)
+      ? _kDefaultTargetLang
+      : defaultTargetLangFor(WidgetsBinding.instance.platformDispatcher.locale);
+  await prefs.setString(_kTargetLangKey, initial);
+  return initial;
+}
 
 /// Returns the most recently chosen target languages, newest first. Used by
 /// the language picker to surface frequent choices above the full list.
@@ -20,9 +62,10 @@ Future<List<String>> loadRecentTargetLangs() async {
 Future<void> _pushRecentTarget(String code) async {
   if (code.isEmpty || code == 'auto') return;
   final prefs = await SharedPreferences.getInstance();
-  final list = (prefs.getStringList(_kRecentTargetsKey) ?? const <String>[]).toList()
-    ..remove(code)
-    ..insert(0, code);
+  final list =
+      (prefs.getStringList(_kRecentTargetsKey) ?? const <String>[]).toList()
+        ..remove(code)
+        ..insert(0, code);
   if (list.length > _kRecentTargetsMax) list.length = _kRecentTargetsMax;
   await prefs.setStringList(_kRecentTargetsKey, list);
 }
@@ -65,7 +108,7 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
     final prefs = await SharedPreferences.getInstance();
     var settings = LanguageSettings(
       sourceLang: prefs.getString(_kSourceLangKey) ?? _kDefaultSourceLang,
-      targetLang: prefs.getString(_kTargetLangKey) ?? _kDefaultTargetLang,
+      targetLang: await _resolveTargetLang(prefs),
     );
     settings = await _mergeFromAppGroup(prefs, settings);
     return settings;
@@ -84,9 +127,11 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
       await prefs.setString(_kSourceLangKey, group.source);
       await prefs.setString(_kTargetLangKey, group.target);
       await _pushRecentTarget(group.target);
-      return LanguageSettings(sourceLang: group.source, targetLang: group.target);
+      return LanguageSettings(
+          sourceLang: group.source, targetLang: group.target);
     }
-    if (group.source != current.sourceLang || group.target != current.targetLang) {
+    if (group.source != current.sourceLang ||
+        group.target != current.targetLang) {
       await AppGroupBridge.saveLanguages(
         source: current.sourceLang,
         target: current.targetLang,
@@ -100,7 +145,8 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
     if (current == null || current.sourceLang == code) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kSourceLangKey, code);
-    await AppGroupBridge.saveLanguages(source: code, target: current.targetLang);
+    await AppGroupBridge.saveLanguages(
+        source: code, target: current.targetLang);
     state = AsyncData(current.copyWith(sourceLang: code));
   }
 
@@ -110,7 +156,8 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kTargetLangKey, code);
     await _pushRecentTarget(code);
-    await AppGroupBridge.saveLanguages(source: current.sourceLang, target: code);
+    await AppGroupBridge.saveLanguages(
+        source: current.sourceLang, target: code);
     state = AsyncData(current.copyWith(targetLang: code));
   }
 
@@ -148,7 +195,7 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
     await prefs.reload();
     var settings = LanguageSettings(
       sourceLang: prefs.getString(_kSourceLangKey) ?? _kDefaultSourceLang,
-      targetLang: prefs.getString(_kTargetLangKey) ?? _kDefaultTargetLang,
+      targetLang: await _resolveTargetLang(prefs),
     );
     settings = await _mergeFromAppGroup(prefs, settings);
     final current = state.valueOrNull;

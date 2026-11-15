@@ -329,11 +329,11 @@ class BubbleService : Service() {
     private var lastLocaleCode: String? = null
 
     internal fun refreshLocale() {
-        // Match Flutter's LocaleNotifier default ('en') when the user hasn't
-        // picked a UI language yet. Falling back to the *device* locale here
-        // would put the popup in e.g. Vietnamese on a Vietnamese phone while
-        // the Flutter app shows English — visibly inconsistent on first run.
-        val code = prefs.getString("flutter.tk_ui_locale", null) ?: "en"
+        // No explicit choice yet -> the device language when we ship it, the
+        // same rule the Flutter LocaleNotifier and the keyboard apply. The old
+        // English fallback left the popup in English on a Vietnamese phone
+        // whose app was already showing Vietnamese.
+        val code = QuickEntry.uiLocaleCode(this)
         if (code == lastLocaleCode && localizedContext != null) return
         lastLocaleCode = code
         val locale = Locale.forLanguageTag(code)
