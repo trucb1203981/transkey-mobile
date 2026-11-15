@@ -139,4 +139,10 @@
     <string name="ime_guide_dismiss">Verstanden</string>
     <string name="ime_service_label">TransKey-Tastatur</string>
     <string name="ime_subtype_default">TransKey (Englisch · Vietnamesisch Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">Kopierten Text übersetzen</string>
+    <string name="quick_camera_translate">Mit Kamera übersetzen</string>
+    <string name="quick_copy_first">Kopiere zuerst einen Text</string>
+    <string name="quick_widget_description">Kopierten Text übersetzen oder die Kamera-Übersetzung mit einem Tippen öffnen</string>
 </resources>

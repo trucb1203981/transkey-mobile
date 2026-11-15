@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget palette. Values mirror the dark bubble palette in
+         BubbleStyle.kt (PANEL_DARK, CHIP_DARK, TEXT_DARK, ACCENT_ON_GLASS_DARK)
+         so the widget matches the app's dark look. -->
+    <color name="quick_widget_bg">#FF14121F</color>
+    <color name="quick_widget_chip">#FF23213A</color>
+    <color name="quick_widget_text">#FFF3F2FF</color>
+    <color name="quick_widget_accent">#FFA99BFF</color>
+</resources>

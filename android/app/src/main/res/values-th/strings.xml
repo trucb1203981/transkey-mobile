@@ -145,4 +145,10 @@
     <string name="ime_guide_dismiss">เข้าใจแล้ว</string>
     <string name="ime_service_label">แป้นพิมพ์ TransKey</string>
     <string name="ime_subtype_default">TransKey (อังกฤษ · เวียดนาม Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">แปลข้อความที่คัดลอก</string>
+    <string name="quick_camera_translate">แปลด้วยกล้อง</string>
+    <string name="quick_copy_first">คัดลอกข้อความก่อน</string>
+    <string name="quick_widget_description">แปลข้อความที่คัดลอกหรือเปิดการแปลด้วยกล้องได้ในแตะเดียว</string>
 </resources>

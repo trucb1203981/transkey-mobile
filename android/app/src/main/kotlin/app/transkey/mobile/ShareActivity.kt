@@ -91,6 +91,11 @@ class ShareActivity : Activity() {
 
         val mode = resolveMode()
 
+        // Quick entry points (tile / shortcut / widget) arrive through
+        // ClipboardTranslateActivity tagged with a source; plain shares from
+        // other apps carry none and report nothing.
+        QuickEntry.report(intent?.getStringExtra(QuickEntry.EXTRA_SOURCE))
+
         val hasOverlayPermission =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
 

@@ -139,4 +139,10 @@
     <string name="ime_guide_dismiss">확인</string>
     <string name="ime_service_label">TransKey 키보드</string>
     <string name="ime_subtype_default">TransKey (영어 · 베트남어 Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">복사한 텍스트 번역</string>
+    <string name="quick_camera_translate">카메라로 번역</string>
+    <string name="quick_copy_first">먼저 텍스트를 복사하세요</string>
+    <string name="quick_widget_description">복사한 텍스트 번역이나 카메라 번역을 한 번에 실행</string>
 </resources>

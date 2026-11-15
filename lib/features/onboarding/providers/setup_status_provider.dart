@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/bubble/bubble_manager.dart';
+import '../../../core/tracking/tracking_provider.dart';
 
 /// How far along one setup task is.
 ///
@@ -71,14 +74,47 @@ class SetupStatusNotifier extends AsyncNotifier<SetupStatus> {
   static const _imeChannel = MethodChannel('transkey/ime');
   static const _appGroupChannel = MethodChannel('transkey/appgroup');
 
+  /// Per-task "already reported" flags for the `setup_task_done` event.
+  static const _kDoneTrackedPrefix = 'tk_setup_done_tracked_';
+
   @override
-  Future<SetupStatus> build() => _read();
+  Future<SetupStatus> build() async {
+    final status = await _read();
+    unawaited(_reportNewlyDone(status));
+    return status;
+  }
 
   /// Re-read everything from the platform. Cheap (four channel round trips)
   /// and safe to call on every resume.
   Future<void> refresh() async {
     final fresh = await _read();
+    unawaited(_reportNewlyDone(fresh));
     if (state.value != fresh) state = AsyncData(fresh);
+  }
+
+  /// Fire `setup_task_done` the FIRST time each task is observed done. The
+  /// flag is stored before sending so concurrent reads cannot double-fire;
+  /// it also means a user who finished setup before this event existed is
+  /// counted once, on the first read after upgrading.
+  Future<void> _reportNewlyDone(SetupStatus status) async {
+    final done = <String>[
+      if (status.keyboard == SetupStep.done) 'keyboard',
+      if (status.showButtonTask && status.button == SetupStep.done) 'bubble',
+    ];
+    if (done.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final task in done) {
+        final key = '$_kDoneTrackedPrefix$task';
+        if (prefs.getBool(key) ?? false) continue;
+        await prefs.setBool(key, true);
+        unawaited(ref
+            .read(trackingServiceProvider)
+            .event('setup_task_done', properties: {'task': task}));
+      }
+    } catch (e) {
+      debugPrint('[setupStatus] setup_task_done report failed: $e');
+    }
   }
 
   Future<SetupStatus> _read() async {

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcuts (long-press the app icon). Attached to
+     MainActivity via the android.app.shortcuts meta-data. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="translate_copied"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/quick_translate_copied"
+        android:shortcutLongLabel="@string/quick_translate_copied">
+        <!-- A shortcut intent must carry an action; the activity ignores it. -->
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="app.transkey.mobile.ClipboardTranslateActivity"
+            android:targetPackage="app.transkey.mobile">
+            <extra
+                android:name="transkey.quick_entry_source"
+                android:value="shortcut" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="camera_translate"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/quick_camera_translate"
+        android:shortcutLongLabel="@string/quick_camera_translate">
+        <!-- Routed by app_links in lib/core/router/app_router.dart. -->
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="transkey://camera?source=shortcut"
+            android:targetClass="app.transkey.mobile.MainActivity"
+            android:targetPackage="app.transkey.mobile" />
+    </shortcut>
+</shortcuts>

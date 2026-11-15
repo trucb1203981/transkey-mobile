@@ -145,4 +145,10 @@
     <string name="ime_guide_dismiss">فهمت</string>
     <string name="ime_service_label">لوحة مفاتيح TransKey</string>
     <string name="ime_subtype_default">TransKey (الإنجليزية · الفيتنامية Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">ترجمة النص المنسوخ</string>
+    <string name="quick_camera_translate">الترجمة بالكاميرا</string>
+    <string name="quick_copy_first">انسخ نصًا أولاً</string>
+    <string name="quick_widget_description">ترجم النص المنسوخ أو افتح الترجمة بالكاميرا بلمسة واحدة</string>
 </resources>

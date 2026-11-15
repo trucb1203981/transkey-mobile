@@ -145,4 +145,10 @@
     <string name="ime_guide_dismiss">Mengerti</string>
     <string name="ime_service_label">Keyboard TransKey</string>
     <string name="ime_subtype_default">TransKey (Inggris · Vietnam Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">Terjemahkan teks yang disalin</string>
+    <string name="quick_camera_translate">Terjemahkan dengan kamera</string>
+    <string name="quick_copy_first">Salin teks terlebih dahulu</string>
+    <string name="quick_widget_description">Terjemahkan teks yang disalin atau buka terjemahan kamera dengan satu ketukan</string>
 </resources>

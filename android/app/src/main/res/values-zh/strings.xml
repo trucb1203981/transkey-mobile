@@ -139,4 +139,10 @@
     <string name="ime_guide_dismiss">知道了</string>
     <string name="ime_service_label">TransKey 键盘</string>
     <string name="ime_subtype_default">TransKey（英语 · 越南语 Telex）</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">翻译已复制的文本</string>
+    <string name="quick_camera_translate">拍照翻译</string>
+    <string name="quick_copy_first">请先复制一段文字</string>
+    <string name="quick_widget_description">一键翻译已复制的文本或打开拍照翻译</string>
 </resources>

@@ -13,6 +13,8 @@ import '../diagnostics/app_log.dart';
 const _kSessionId      = 'tk_track_session_id';
 const _kSessionExpiry  = 'tk_track_session_expiry_ms';
 const _kOptOut         = 'tk_track_opt_out';
+/// Local date (yyyy-MM-dd) of the last `app_active` event.
+const _kActiveDay      = 'tk_track_active_day';
 
 /// A session is "the same trip" through the app. It rotates after this many
 /// minutes of inactivity so funnel queries (open → camera → capture →
@@ -70,6 +72,7 @@ class TrackingService {
   bool   _optOut    = false;
   Completer<void>? _initCompleter;
   bool   _sendInFlight = false;
+  bool   _activeInFlight = false;
   Timer? _retryTimer;
   int    _retryAttempt = 0;
   String _lastPath = '/';
@@ -113,6 +116,33 @@ class TrackingService {
     await _maybeRotateSession();
     await _pageview('/');
     await event('app_open');
+  }
+
+  /// Daily-active ping. Fires `app_active` at most once per LOCAL calendar
+  /// day, from cold start or resume; the date stamp in SharedPreferences
+  /// survives process restarts. Opted-out users send nothing and get no
+  /// stamp, so opting back in counts that same day.
+  Future<void> appActive() async {
+    await init();
+    if (_optOut) return;
+    if (_activeInFlight) return;
+    _activeInFlight = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      final today = '${now.year.toString().padLeft(4, '0')}-'
+          '${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      if (prefs.getString(_kActiveDay) == today) return;
+      await prefs.setString(_kActiveDay, today);
+      // No session rotation here: a rotated id has no pageview row yet, and
+      // the backend needs one before it accepts events (see appOpen).
+      await event('app_active');
+    } catch (error, stack) {
+      AppLog.w('Tracking', 'appActive failed', error, stack);
+    } finally {
+      _activeInFlight = false;
+    }
   }
 
   /// Record a screen change. Backed by /analytics/pageview so the existing

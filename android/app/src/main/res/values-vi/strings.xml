@@ -137,4 +137,10 @@
     <string name="ime_guide_dismiss">Đã hiểu</string>
     <string name="ime_service_label">Bàn phím TransKey</string>
     <string name="ime_subtype_default">TransKey (tiếng Anh · Telex tiếng Việt)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">Dịch nội dung vừa sao chép</string>
+    <string name="quick_camera_translate">Dịch bằng máy ảnh</string>
+    <string name="quick_copy_first">Hãy sao chép một đoạn văn bản trước</string>
+    <string name="quick_widget_description">Dịch nội dung vừa sao chép hoặc mở dịch bằng máy ảnh chỉ với một chạm</string>
 </resources>

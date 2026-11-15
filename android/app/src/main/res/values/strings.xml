@@ -144,4 +144,10 @@
     <string name="ime_open_bubble">Floating bubble</string>
     <string name="ime_back_keyboard">← Keyboard</string>
     <string name="ime_input_lang">Input language</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">Translate copied text</string>
+    <string name="quick_camera_translate">Camera translate</string>
+    <string name="quick_copy_first">Copy some text first</string>
+    <string name="quick_widget_description">Translate copied text or open camera translate in one tap</string>
 </resources>

@@ -62,8 +62,53 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="transkey" android:host="auth"/>
                 <data android:scheme="transkey" android:host="setup"/>
+                <!-- transkey://camera?source=shortcut|widget (quick entry). -->
+                <data android:scheme="transkey" android:host="camera"/>
             </intent-filter>
+            <!-- Launcher long-press shortcuts: translate copied text, camera. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Quick entry trampoline (tile / shortcut / widget): reads the
+             clipboard once focused and hands it to ShareActivity as a
+             plain-text share. Not exported: only our own tile, widget
+             PendingIntent and static shortcut start it. -->
+        <activity
+            android:name=".ClipboardTranslateActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/ShareActivityTheme" />
+
+        <!-- Quick Settings tile: "Translate copied text". -->
+        <service
+            android:name=".QuickTranslateTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_bubble_translate"
+            android:label="@string/quick_translate_copied"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Home-screen widget: translate copied text + camera. Static,
+             no periodic updates. -->
+        <receiver
+            android:name=".QuickEntryWidgetProvider"
+            android:exported="false"
+            android:label="TransKey">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_entry_widget_info" />
+        </receiver>
 
         <!-- Transparent receiver: PROCESS_TEXT/SEND from other apps.
              Translates text and shows result as a floating overlay,

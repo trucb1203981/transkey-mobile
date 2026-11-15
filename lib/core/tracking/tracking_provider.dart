@@ -22,9 +22,15 @@ final trackingServiceProvider = Provider<TrackingService>((ref) {
 Future<TrackingService> bootstrapTracking(ProviderContainer container) async {
   final service = container.read(trackingServiceProvider);
   await service.init();
-  unawaited(service.appOpen());
+  // app_active after app_open so the session row seeded by app_open's
+  // pageview exists first. appActive dedupes per local day itself.
+  unawaited(service.appOpen().then((_) => service.appActive()));
   return service;
 }
+
+/// Allowed `source` values of the `quick_entry` event. MUST match the
+/// SOURCE_* constants in android/.../QuickEntry.kt.
+const quickEntrySources = {'tile', 'shortcut', 'widget'};
 
 /// UI-bound state for the "Help improve the app" toggle. Reads the persisted
 /// opt-out flag from [TrackingService] and routes writes back through it so

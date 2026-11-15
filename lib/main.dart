@@ -328,6 +328,21 @@ void _wireBubbleChannel() {
       }
       return null;
     }
+    if (call.method == 'quickEntry') {
+      // Android quick entry points (Quick Settings tile, launcher shortcut,
+      // home-screen widget) reported by ShareActivity /
+      // ClipboardTranslateActivity. Camera entries are reported by the
+      // transkey://camera deep link handler in app_router.dart instead.
+      final args = (call.arguments as Map?)?.cast<Object?, Object?>() ?? {};
+      final source = args['source'] as String?;
+      if (quickEntrySources.contains(source)) {
+        _rootContainer.read(trackingServiceProvider).event(
+          'quick_entry',
+          properties: {'source': source},
+        );
+      }
+      return null;
+    }
     if (call.method == 'openKeyboardSettings') {
       // The keyboard's settings panel "open full settings" button — surface
       // the in-app keyboard-settings screen (native brings MainActivity to
@@ -1110,6 +1125,8 @@ class _TransKeyAppState extends ConsumerState<TransKeyApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    // Daily-active ping: at most once per local calendar day (guarded inside).
+    unawaited(ref.read(trackingServiceProvider).appActive());
     // The language pair can change outside the app while it sits in the
     // background: the Android bubble/keyboard writes SharedPreferences, the
     // iOS keyboard writes the App Group (dirty flag). Re-read on resume so

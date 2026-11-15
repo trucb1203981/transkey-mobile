@@ -139,4 +139,10 @@
     <string name="ime_guide_dismiss">わかりました</string>
     <string name="ime_service_label">TransKey キーボード</string>
     <string name="ime_subtype_default">TransKey（英語・ベトナム語 Telex）</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">コピーしたテキストを翻訳</string>
+    <string name="quick_camera_translate">カメラで翻訳</string>
+    <string name="quick_copy_first">先にテキストをコピーしてください</string>
+    <string name="quick_widget_description">コピーしたテキストの翻訳やカメラ翻訳をワンタップで</string>
 </resources>

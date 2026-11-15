@@ -145,4 +145,10 @@
     <string name="ime_guide_dismiss">Понятно</string>
     <string name="ime_service_label">Клавиатура TransKey</string>
     <string name="ime_subtype_default">TransKey (английский · вьетнамский Telex)</string>
+
+    <!-- Quick entry points: tile, launcher shortcuts, widget -->
+    <string name="quick_translate_copied">Перевести скопированный текст</string>
+    <string name="quick_camera_translate">Перевести камерой</string>
+    <string name="quick_copy_first">Сначала скопируйте текст</string>
+    <string name="quick_widget_description">Переводите скопированный текст или открывайте перевод камерой одним касанием</string>
 </resources>

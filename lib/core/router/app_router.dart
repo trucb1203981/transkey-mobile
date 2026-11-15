@@ -19,6 +19,7 @@ import '../../features/settings/screens/devices_screen.dart';
 import '../../features/settings/screens/guide_screen.dart';
 import '../../features/settings/screens/keyboard_settings_screen.dart';
 import '../../features/settings/screens/subscription_screen.dart';
+import '../../features/translate/providers/features_provider.dart';
 import '../../features/translate/screens/camera_screen.dart';
 import '../../features/phrasebook/screens/phrasebook_screen.dart';
 import '../../features/translate/screens/explain_screen.dart';
@@ -198,6 +199,29 @@ void _initDeepLinkListener(Ref ref, GoRouter router) {
           const tasks = {'/keyboard', '/button'};
           final task = tasks.contains(uri.path) ? uri.path : '';
           router.push('/setup$task');
+          return true;
+        case 'camera':
+          // transkey://camera?source=shortcut|widget - Android launcher
+          // shortcut / home-screen widget. Same plan gate as the home
+          // screen's camera button: block only when /features has loaded and
+          // says camera is off, otherwise open optimistically and let the
+          // capture path's server guard decide.
+          final source = uri.queryParameters['source'];
+          if (quickEntrySources.contains(source)) {
+            ref
+                .read(trackingServiceProvider)
+                .event('quick_entry', properties: {'source': source});
+          }
+          final feat = ref.read(featuresProvider);
+          if (feat.fetchedAt != null && !feat.flags.camera) {
+            router.push('/upgrade');
+            return true;
+          }
+          // A second tap while the camera is already on top must not stack
+          // another camera screen.
+          final current =
+              router.routerDelegate.currentConfiguration.uri.path;
+          if (current != '/camera') router.push('/camera');
           return true;
       }
       return false;
