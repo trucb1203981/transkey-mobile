@@ -309,7 +309,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   }
 
   void _swapLanguages() {
-    ref.read(languageSettingsProvider.notifier).swap();
+    // With an "auto" source, swap to the language detected for the result.
+    final detected =
+        ref.read(translateProvider).valueOrNull?.result?.detectedLang;
+    ref.read(languageSettingsProvider.notifier).swap(detectedLang: detected);
+  }
+
+  /// Source and target changes behave the same: a shown result is redone
+  /// for the new pair; with nothing shown there is nothing to redo.
+  void _rerunAfterLangChange() {
+    final mode = modeToRerunAfterLangChange(
+        ref.read(translateProvider).valueOrNull, _textController.text);
+    if (mode != null) _handleAction(mode);
   }
 
   Future<void> _pickSourceLang(String currentSource) async {
@@ -319,11 +330,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       showAuto: true,
       field: LanguagePickerField.source,
     );
-    if (code != null) {
-      await ref.read(languageSettingsProvider.notifier).setSourceLang(code);
-      // Clear detected lang when manually changing source
-      ref.read(translateProvider.notifier).clearResult();
-    }
+    if (code == null || code == currentSource) return;
+    await ref.read(languageSettingsProvider.notifier).setSourceLang(code);
+    _rerunAfterLangChange();
   }
 
   Future<void> _pickTargetLang(String currentTarget) async {
@@ -336,12 +345,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     if (code == null || code == currentTarget) return;
     await ref.read(languageSettingsProvider.notifier).setTargetLang(code);
     // If there's already a result, the user clearly wants the *same* text
-    // re-translated to the new language — skip the extra tap on "Translate".
-    final translateState = ref.read(translateProvider).valueOrNull;
-    if (translateState?.result != null &&
-        _textController.text.trim().isNotEmpty) {
-      _handleAction(translateState?.mode ?? TranslateMode.translate);
-    }
+    // re-translated to the new language, so skip the extra tap.
+    _rerunAfterLangChange();
   }
 
   /// Quota wall — opened from the translate listener on 429

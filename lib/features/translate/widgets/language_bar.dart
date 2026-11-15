@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/theme/app_glass.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../models/language.dart';
+import '../providers/language_settings_provider.dart';
 
 /// Source ↔ target language picker bar shown above the translate input
 /// field. Two pill chips with a swap button between; tapping a chip
@@ -33,8 +34,9 @@ class LanguageBar extends StatelessWidget {
   final VoidCallback onPickSource;
   final VoidCallback onPickTarget;
 
-  /// Disabled (greyed-out swap icon) when source is "auto" — there's no
-  /// concrete language to swap into the target slot.
+  /// Disabled (greyed-out swap icon) when source is "auto" and no language
+  /// was detected yet: there's no concrete language to swap into the target
+  /// slot.
   final VoidCallback onSwap;
 
   @override
@@ -43,7 +45,9 @@ class LanguageBar extends StatelessWidget {
         ? languageByCode(detectedLang!).nativeName
         : languageByCode(sourceLang).nativeName;
     final targetLabel = languageByCode(targetLang).nativeName;
-    final swapEnabled = sourceLang != 'auto';
+    // "Auto" can swap once a language was detected for the current text.
+    final swapEnabled =
+        swappedPair(sourceLang, targetLang, detectedLang: detectedLang) != null;
 
     return Row(
       children: [

@@ -40,6 +40,25 @@ class LanguageSettings {
       );
 }
 
+/// The pair after a swap, or null when there is nothing to swap. A concrete
+/// source swaps with the target; an "auto" source swaps only when a usable
+/// detected language is known (and differs from the target).
+({String source, String target})? swappedPair(
+  String source,
+  String target, {
+  String? detectedLang,
+}) {
+  if (source != _kDefaultSourceLang) return (source: target, target: source);
+  final detected = detectedLang?.trim().toLowerCase() ?? '';
+  if (detected.isEmpty ||
+      detected == _kDefaultSourceLang ||
+      detected == 'und' ||
+      detected == target) {
+    return null;
+  }
+  return (source: target, target: detected);
+}
+
 class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
   @override
   Future<LanguageSettings> build() async {
@@ -95,22 +114,27 @@ class LanguageSettingsNotifier extends AsyncNotifier<LanguageSettings> {
     state = AsyncData(current.copyWith(targetLang: code));
   }
 
-  Future<void> swap() async {
+  /// Swap source and target. With an "auto" source, [detectedLang] (the
+  /// language the server detected for the current text) takes its place.
+  Future<void> swap({String? detectedLang}) async {
     final current = state.valueOrNull;
-    if (current == null || current.sourceLang == _kDefaultSourceLang) return;
+    if (current == null) return;
+    final next = swappedPair(current.sourceLang, current.targetLang,
+        detectedLang: detectedLang);
+    if (next == null) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kSourceLangKey, current.targetLang);
-    await prefs.setString(_kTargetLangKey, current.sourceLang);
+    await prefs.setString(_kSourceLangKey, next.source);
+    await prefs.setString(_kTargetLangKey, next.target);
     // The old source becomes the new target — record it so the picker's
     // "Recent" section reflects every way the user reaches a target lang.
-    await _pushRecentTarget(current.sourceLang);
+    await _pushRecentTarget(next.target);
     await AppGroupBridge.saveLanguages(
-      source: current.targetLang,
-      target: current.sourceLang,
+      source: next.source,
+      target: next.target,
     );
     state = AsyncData(LanguageSettings(
-      sourceLang: current.targetLang,
-      targetLang: current.sourceLang,
+      sourceLang: next.source,
+      targetLang: next.target,
     ));
   }
 
