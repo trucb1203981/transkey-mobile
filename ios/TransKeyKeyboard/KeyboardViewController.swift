@@ -335,6 +335,12 @@ class KeyboardViewController: UIInputViewController {
     /// request goes out: without it, a result could land in a DIFFERENT field
     /// that merely happened to hold the same text as the one it was sent from.
     private var actionSeq = 0
+    /// The running translate / reply / refine request. Kept so a field switch,
+    /// an external edit or a dismissal can cancel it at once (Android parity:
+    /// TransKeyIME.abortAction) instead of leaving the chips locked behind the
+    /// processing bar until the network call times out. The clipboard flow is
+    /// deliberately NOT tracked here: it never writes to the field.
+    private var actionTask: Task<Void, Never>?
     private var backspaceTimer: Timer?
     /// The finger that owns the delete repeat. Cancelling by OWNER instead of
     /// by "is this touch's key still delete" is load-bearing: sliding off the
@@ -402,6 +408,9 @@ class KeyboardViewController: UIInputViewController {
     private var resultPanel: UIView!
     private var resultErrorLabel: UILabel!
     private var upgradeBtn: UIButton!
+    /// Where the error panel's single button goes: the paywall for a quota
+    /// hit, the app itself to log in (set by `showResultAction`).
+    private var upgradeBtnURL = "transkey://upgrade"
 
     // MARK: - Metrics (Apple system keyboard; compact values in landscape)
 
@@ -579,6 +588,7 @@ class KeyboardViewController: UIInputViewController {
         super.viewWillDisappear(animated)
         cancelAllGestures()
         actionSeq &+= 1 // any in-flight action result is no longer applicable
+        abortFieldAction()
     }
 
     deinit {
@@ -638,6 +648,7 @@ class KeyboardViewController: UIInputViewController {
             undoSnapshot = nil   // field switch / external edit drops the undo
             undoReplacement = nil
             actionSeq &+= 1      // and invalidates any in-flight action result
+            abortFieldAction()
             syncLayerToField()   // a field switch may need the numbers layer
             maybeAutoShift()
             updateSuggestionBar()
@@ -2889,7 +2900,7 @@ class KeyboardViewController: UIInputViewController {
         stack.addArrangedSubview(resultErrorLabel)
 
         upgradeBtn = UIButton(type: .system)
-        upgradeBtn.setTitle("Upgrade for unlimited", for: .normal)
+        upgradeBtn.setTitle(KB.t("upgradeUnlimited"), for: .normal)
         upgradeBtn.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
         upgradeBtn.setTitleColor(.white, for: .normal)
         upgradeBtn.backgroundColor = primaryColor
@@ -2933,20 +2944,30 @@ class KeyboardViewController: UIInputViewController {
         commitComposing()
         actionInFlight = true
         showBarProcessing()
+        // Overlap the TLS handshake with the ~0.6s field walk below.
+        if hasFullAccess { api.warmUpConnection() }
 
-        Task { @MainActor in
+        actionTask = Task { @MainActor in
+            // A cancelled task no longer owns the bar or the flag: the abort
+            // already restored both and a newer action may be running.
+            defer { if !Task.isCancelled { actionTask = nil } }
             guard let field = await captureFieldForAction() else { return }
             let token = actionSeq
             do {
                 let store = AppGroupStore.shared
+                // The user's OWN draft: no scam check (bigger, slower prompt
+                // for a warning this path never shows).
                 let json = try await api.translate(
                     text: field.trimmed,
                     targetLang: store.targetLang,
-                    sourceLang: store.sourceLang
+                    sourceLang: store.sourceLang,
+                    scamCheck: false
                 )
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 applyActionResult(field: field, replacement: extractTranslation(json), token: token)
             } catch {
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 showActionBar()
                 handleRequestError(error)
@@ -2965,7 +2986,7 @@ class KeyboardViewController: UIInputViewController {
         let raw = UIPasteboard.general.string?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !raw.isEmpty else {
-            showResultError("Chưa có chữ nào được sao chép. Hãy copy tin nhắn cần dịch trước.")
+            showResultError(KB.t("clipboardEmpty"))
             return
         }
         let text = String(raw.prefix(3000))
@@ -3017,8 +3038,13 @@ class KeyboardViewController: UIInputViewController {
         commitComposing()
         actionInFlight = true
         showBarProcessing()
+        // Overlap the TLS handshake with the ~0.6s field walk below.
+        if hasFullAccess { api.warmUpConnection() }
 
-        Task { @MainActor in
+        actionTask = Task { @MainActor in
+            // A cancelled task no longer owns the bar or the flag: the abort
+            // already restored both and a newer action may be running.
+            defer { if !Task.isCancelled { actionTask = nil } }
             guard let field = await captureFieldForAction() else { return }
             let token = actionSeq
             do {
@@ -3032,11 +3058,14 @@ class KeyboardViewController: UIInputViewController {
                     text: field.trimmed,
                     targetLang: store.replyTargetLang,
                     sourceLang: store.replySourceLang,
-                    isReply: true
+                    isReply: true,
+                    scamCheck: false
                 )
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 applyActionResult(field: field, replacement: extractTranslation(json), token: token)
             } catch {
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 showActionBar()
                 handleRequestError(error)
@@ -3066,9 +3095,20 @@ class KeyboardViewController: UIInputViewController {
     /// Shared capture step for the in-field actions, run after the bar went
     /// into its processing state. nil = nothing to send; the bar is already
     /// restored and any error shown.
+    /// Cancel the running field action and hand the chips back immediately.
+    /// Its result would be dropped by the `actionSeq` guard anyway.
+    private func abortFieldAction() {
+        guard let task = actionTask else { return }
+        actionTask = nil
+        task.cancel()
+        actionInFlight = false
+        showActionBar()
+    }
+
     private func captureFieldForAction() async -> FieldCapture? {
         let token = actionSeq
         let field = await captureField()
+        guard !Task.isCancelled else { return nil }
         guard token == actionSeq else {
             actionInFlight = false
             showActionBar()
@@ -3077,7 +3117,7 @@ class KeyboardViewController: UIInputViewController {
         guard !field.trimmed.isEmpty else {
             actionInFlight = false
             showActionBar()
-            showResultError("No text in input field.")
+            showResultError(KB.t("noFieldText"))
             return nil
         }
         return field
@@ -3283,6 +3323,7 @@ class KeyboardViewController: UIInputViewController {
     private func applyActionResult(field: FieldCapture, replacement: String, token: Int) {
         guard !replacement.isEmpty else {
             showActionBar()
+            showResultError(KB.t("emptyResult"))
             return
         }
         // Two things must still hold. First the SESSION: `actionSeq` is bumped
@@ -3297,6 +3338,9 @@ class KeyboardViewController: UIInputViewController {
               (textDocumentProxy.documentContextAfterInput ?? "") == field.after
         else {
             showActionBar()
+            // Only explain a drop the user can still act on: after a session
+            // change (other field, keyboard gone) the message would be noise.
+            if token == actionSeq { showResultError(KB.t("textChanged")) }
             return
         }
         actionReplaceInProgress = true
@@ -3375,15 +3419,22 @@ class KeyboardViewController: UIInputViewController {
         commitComposing()
         actionInFlight = true
         showBarProcessing()
+        // Overlap the TLS handshake with the ~0.6s field walk below.
+        if hasFullAccess { api.warmUpConnection() }
 
-        Task { @MainActor in
+        actionTask = Task { @MainActor in
+            // A cancelled task no longer owns the bar or the flag: the abort
+            // already restored both and a newer action may be running.
+            defer { if !Task.isCancelled { actionTask = nil } }
             guard let field = await captureFieldForAction() else { return }
             let token = actionSeq
             do {
                 let json = try await api.refine(text: field.trimmed)
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 applyActionResult(field: field, replacement: extractTranslation(json), token: token)
             } catch {
+                guard !Task.isCancelled else { return }
                 actionInFlight = false
                 showActionBar()
                 handleRequestError(error)
@@ -3413,19 +3464,34 @@ class KeyboardViewController: UIInputViewController {
         upgradeBtn.isHidden = true
     }
 
-    /// Route an API error: a daily-quota hit gets the upgrade CTA so the free
-    /// user can act on it; everything else is a plain red message.
+    /// Route an API error to a localized message. A daily-quota hit gets the
+    /// upgrade button; not logged in / session expired get the same button
+    /// as "Open TransKey" so the user can log in; the rest is a plain red
+    /// message. APIClient (shared with the share extension) keeps English
+    /// text, so the case is mapped to a `KB` key here.
     private func handleRequestError(_ error: Error) {
-        if case APIError.quotaExceeded = error {
-            showResultError(APIError.quotaExceeded.errorDescription ?? "Daily quota exceeded.")
-            upgradeBtn.isHidden = false
-        } else {
+        guard let apiError = error as? APIError else {
             showResultError(error.localizedDescription)
+            return
+        }
+        showResultError(KB.t(apiError.messageKey))
+        switch apiError.action {
+        case .upgrade: showResultAction(title: KB.t("upgradeUnlimited"), url: "transkey://upgrade")
+        case .openApp: showResultAction(title: KB.t("openTransKey"), url: "transkey://")
+        case .none: break
         }
     }
 
+    /// Show the error panel's button with this title and destination. Both
+    /// are set every time, so the quota case always gets its own title back.
+    private func showResultAction(title: String, url: String) {
+        upgradeBtn.setTitle(title, for: .normal)
+        upgradeBtnURL = url
+        upgradeBtn.isHidden = false
+    }
+
     @objc private func upgradeTapped() {
-        openHostApp("transkey://upgrade")
+        openHostApp(upgradeBtnURL)
     }
 
     /// Open a host-app URL from the keyboard extension. extensionContext.open is
@@ -3500,8 +3566,26 @@ enum KB {
 
     static func t(_ key: String) -> String {
         let l = lang
-        return table[l]?[key] ?? table["en"]?[key] ?? key
+        return table[l]?[key] ?? extra[l]?[key] ?? table["en"]?[key] ?? extra["en"]?[key] ?? key
     }
+
+    /// Later additions, kept apart from the one-line-per-locale table above.
+    private static let extra: [String: [String: String]] = [
+        "en": ["emptyResult": "No result came back. Tap again.", "textChanged": "The text changed while processing. Tap again.", "noFieldText": "No text in the input field.", "clipboardEmpty": "Nothing copied yet. Copy the message you want to translate first.", "openTransKey": "Open TransKey", "upgradeUnlimited": "Upgrade for unlimited", "errNotLoggedIn": "Please log in to TransKey.", "errSessionExpired": "Session expired. Open TransKey to log in again.", "errFeatureDisabled": "This feature requires a paid plan.", "errDeviceLimit": "Too many devices on the free plan. Please upgrade.", "errQuota": "Daily quota exceeded. Try again tomorrow or upgrade.", "errRateLimited": "Too many requests. Please wait a moment.", "errTooLong": "The text is too long.", "errMaintenance": "The server is under maintenance. Please try again later.", "errNetwork": "Could not connect. Check your internet and try again.", "errGeneric": "Something went wrong. Please try again."],
+        "vi": ["emptyResult": "Chưa nhận được kết quả. Hãy nhấn lại.", "textChanged": "Nội dung đã thay đổi trong lúc xử lý. Hãy nhấn lại.", "noFieldText": "Chưa có chữ nào trong ô nhập.", "clipboardEmpty": "Chưa có chữ nào được sao chép. Hãy copy tin nhắn cần dịch trước.", "openTransKey": "Mở TransKey", "upgradeUnlimited": "Nâng cấp để dùng không giới hạn", "errNotLoggedIn": "Vui lòng đăng nhập vào TransKey.", "errSessionExpired": "Phiên đăng nhập đã hết hạn. Mở TransKey để đăng nhập lại.", "errFeatureDisabled": "Tính năng này cần gói trả phí.", "errDeviceLimit": "Gói miễn phí đang dùng trên quá nhiều thiết bị. Hãy nâng cấp.", "errQuota": "Bạn đã dùng hết lượt hôm nay. Hãy thử lại vào ngày mai hoặc nâng cấp.", "errRateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một chút.", "errTooLong": "Nội dung quá dài.", "errMaintenance": "Hệ thống đang bảo trì. Vui lòng thử lại sau.", "errNetwork": "Không kết nối được. Hãy kiểm tra mạng rồi thử lại.", "errGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại."],
+        "ar": ["emptyResult": "لم تصل أي نتيجة. اضغط مرة أخرى.", "textChanged": "تغيّر النص أثناء المعالجة. اضغط مرة أخرى.", "noFieldText": "لا يوجد نص في حقل الإدخال.", "clipboardEmpty": "لم يتم نسخ أي شيء بعد. انسخ الرسالة التي تريد ترجمتها أولًا.", "openTransKey": "فتح TransKey", "upgradeUnlimited": "قم بالترقية للاستخدام غير المحدود", "errNotLoggedIn": "يرجى تسجيل الدخول إلى TransKey.", "errSessionExpired": "انتهت الجلسة. افتح TransKey لتسجيل الدخول مرة أخرى.", "errFeatureDisabled": "هذه الميزة تتطلب خطة مدفوعة.", "errDeviceLimit": "عدد كبير جدًا من الأجهزة على الخطة المجانية. يرجى الترقية.", "errQuota": "تم تجاوز الحصة اليومية. حاول غدًا أو قم بالترقية.", "errRateLimited": "طلبات كثيرة جدًا. يرجى الانتظار قليلًا.", "errTooLong": "النص طويل جدًا.", "errMaintenance": "الخادم قيد الصيانة. يرجى المحاولة لاحقًا.", "errNetwork": "تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.", "errGeneric": "حدث خطأ ما. يرجى المحاولة مرة أخرى."],
+        "de": ["emptyResult": "Kein Ergebnis erhalten. Tippe erneut.", "textChanged": "Der Text wurde während der Verarbeitung geändert. Tippe erneut.", "noFieldText": "Kein Text im Eingabefeld.", "clipboardEmpty": "Noch nichts kopiert. Kopiere zuerst die Nachricht, die du übersetzen möchtest.", "openTransKey": "TransKey öffnen", "upgradeUnlimited": "Upgrade für unbegrenzte Nutzung", "errNotLoggedIn": "Bitte melde dich bei TransKey an.", "errSessionExpired": "Sitzung abgelaufen. Öffne TransKey, um dich erneut anzumelden.", "errFeatureDisabled": "Diese Funktion erfordert einen kostenpflichtigen Plan.", "errDeviceLimit": "Zu viele Geräte im kostenlosen Plan. Bitte upgraden.", "errQuota": "Tageskontingent aufgebraucht. Versuche es morgen erneut oder upgrade.", "errRateLimited": "Zu viele Anfragen. Bitte warte einen Moment.", "errTooLong": "Der Text ist zu lang.", "errMaintenance": "Der Server wird gewartet. Bitte versuche es später erneut.", "errNetwork": "Keine Verbindung. Prüfe dein Internet und versuche es erneut.", "errGeneric": "Etwas ist schiefgelaufen. Bitte versuche es erneut."],
+        "es": ["emptyResult": "No llegó ningún resultado. Toca de nuevo.", "textChanged": "El texto cambió durante el proceso. Toca de nuevo.", "noFieldText": "No hay texto en el campo de entrada.", "clipboardEmpty": "Aún no has copiado nada. Copia primero el mensaje que quieres traducir.", "openTransKey": "Abrir TransKey", "upgradeUnlimited": "Mejora para uso ilimitado", "errNotLoggedIn": "Inicia sesión en TransKey.", "errSessionExpired": "La sesión ha caducado. Abre TransKey para iniciar sesión de nuevo.", "errFeatureDisabled": "Esta función requiere un plan de pago.", "errDeviceLimit": "Demasiados dispositivos en el plan gratuito. Mejora tu plan.", "errQuota": "Has superado la cuota diaria. Inténtalo mañana o mejora tu plan.", "errRateLimited": "Demasiadas solicitudes. Espera un momento.", "errTooLong": "El texto es demasiado largo.", "errMaintenance": "El servidor está en mantenimiento. Inténtalo más tarde.", "errNetwork": "No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.", "errGeneric": "Algo salió mal. Inténtalo de nuevo."],
+        "fr": ["emptyResult": "Aucun résultat reçu. Appuyez à nouveau.", "textChanged": "Le texte a changé pendant le traitement. Appuyez à nouveau.", "noFieldText": "Aucun texte dans le champ de saisie.", "clipboardEmpty": "Rien n'a encore été copié. Copiez d'abord le message à traduire.", "openTransKey": "Ouvrir TransKey", "upgradeUnlimited": "Passer à l'illimité", "errNotLoggedIn": "Veuillez vous connecter à TransKey.", "errSessionExpired": "Session expirée. Ouvrez TransKey pour vous reconnecter.", "errFeatureDisabled": "Cette fonctionnalité nécessite un forfait payant.", "errDeviceLimit": "Trop d'appareils sur le forfait gratuit. Veuillez passer à un forfait supérieur.", "errQuota": "Quota quotidien dépassé. Réessayez demain ou passez à un forfait supérieur.", "errRateLimited": "Trop de requêtes. Veuillez patienter un instant.", "errTooLong": "Le texte est trop long.", "errMaintenance": "Le serveur est en maintenance. Veuillez réessayer plus tard.", "errNetwork": "Connexion impossible. Vérifiez votre connexion Internet et réessayez.", "errGeneric": "Une erreur s'est produite. Veuillez réessayer."],
+        "id": ["emptyResult": "Tidak ada hasil. Ketuk lagi.", "textChanged": "Teks berubah saat diproses. Ketuk lagi.", "noFieldText": "Tidak ada teks di kolom input.", "clipboardEmpty": "Belum ada yang disalin. Salin dulu pesan yang ingin diterjemahkan.", "openTransKey": "Buka TransKey", "upgradeUnlimited": "Upgrade untuk tanpa batas", "errNotLoggedIn": "Silakan masuk ke TransKey.", "errSessionExpired": "Sesi berakhir. Buka TransKey untuk masuk lagi.", "errFeatureDisabled": "Fitur ini memerlukan paket berbayar.", "errDeviceLimit": "Terlalu banyak perangkat di paket gratis. Silakan upgrade.", "errQuota": "Kuota harian habis. Coba lagi besok atau upgrade.", "errRateLimited": "Terlalu banyak permintaan. Tunggu sebentar.", "errTooLong": "Teks terlalu panjang.", "errMaintenance": "Server sedang dalam pemeliharaan. Coba lagi nanti.", "errNetwork": "Tidak dapat terhubung. Periksa internet lalu coba lagi.", "errGeneric": "Terjadi kesalahan. Silakan coba lagi."],
+        "it": ["emptyResult": "Nessun risultato ricevuto. Tocca di nuovo.", "textChanged": "Il testo è cambiato durante l\u{2019}elaborazione. Tocca di nuovo.", "noFieldText": "Nessun testo nel campo di inserimento.", "clipboardEmpty": "Non hai ancora copiato nulla. Copia prima il messaggio da tradurre.", "openTransKey": "Apri TransKey", "upgradeUnlimited": "Passa all'uso illimitato", "errNotLoggedIn": "Accedi a TransKey.", "errSessionExpired": "Sessione scaduta. Apri TransKey per accedere di nuovo.", "errFeatureDisabled": "Questa funzione richiede un piano a pagamento.", "errDeviceLimit": "Troppi dispositivi nel piano gratuito. Passa a un piano superiore.", "errQuota": "Quota giornaliera superata. Riprova domani o passa a un piano superiore.", "errRateLimited": "Troppe richieste. Attendi un momento.", "errTooLong": "Il testo è troppo lungo.", "errMaintenance": "Il server è in manutenzione. Riprova più tardi.", "errNetwork": "Impossibile connettersi. Controlla la connessione e riprova.", "errGeneric": "Si è verificato un errore. Riprova."],
+        "ja": ["emptyResult": "結果を取得できませんでした。もう一度タップしてください。", "textChanged": "処理中にテキストが変更されました。もう一度タップしてください。", "noFieldText": "入力欄にテキストがありません。", "clipboardEmpty": "まだ何もコピーされていません。翻訳したいメッセージを先にコピーしてください。", "openTransKey": "TransKeyを開く", "upgradeUnlimited": "アップグレードで無制限に", "errNotLoggedIn": "TransKeyにログインしてください。", "errSessionExpired": "セッションの有効期限が切れました。TransKeyを開いて再度ログインしてください。", "errFeatureDisabled": "この機能は有料プランが必要です。", "errDeviceLimit": "無料プランのデバイス数が上限を超えています。アップグレードしてください。", "errQuota": "1日の上限に達しました。明日もう一度お試しいただくか、アップグレードしてください。", "errRateLimited": "リクエストが多すぎます。しばらくお待ちください。", "errTooLong": "テキストが長すぎます。", "errMaintenance": "サーバーはメンテナンス中です。しばらくしてからお試しください。", "errNetwork": "接続できませんでした。インターネット接続を確認して、もう一度お試しください。", "errGeneric": "問題が発生しました。もう一度お試しください。"],
+        "ko": ["emptyResult": "결과를 받지 못했습니다. 다시 탭하세요.", "textChanged": "처리 중에 텍스트가 변경되었습니다. 다시 탭하세요.", "noFieldText": "입력란에 텍스트가 없습니다.", "clipboardEmpty": "아직 복사한 내용이 없습니다. 번역할 메시지를 먼저 복사하세요.", "openTransKey": "TransKey 열기", "upgradeUnlimited": "업그레이드하고 무제한 사용", "errNotLoggedIn": "TransKey에 로그인하세요.", "errSessionExpired": "세션이 만료되었습니다. TransKey를 열어 다시 로그인하세요.", "errFeatureDisabled": "이 기능은 유료 요금제가 필요합니다.", "errDeviceLimit": "무료 요금제의 기기 수가 너무 많습니다. 업그레이드하세요.", "errQuota": "일일 한도를 초과했습니다. 내일 다시 시도하거나 업그레이드하세요.", "errRateLimited": "요청이 너무 많습니다. 잠시 기다려 주세요.", "errTooLong": "텍스트가 너무 깁니다.", "errMaintenance": "서버 점검 중입니다. 나중에 다시 시도하세요.", "errNetwork": "연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요.", "errGeneric": "문제가 발생했습니다. 다시 시도하세요."],
+        "pt": ["emptyResult": "Nenhum resultado recebido. Toque novamente.", "textChanged": "O texto mudou durante o processamento. Toque novamente.", "noFieldText": "Não há texto no campo de entrada.", "clipboardEmpty": "Nada foi copiado ainda. Copie primeiro a mensagem que deseja traduzir.", "openTransKey": "Abrir o TransKey", "upgradeUnlimited": "Faça upgrade para uso ilimitado", "errNotLoggedIn": "Faça login no TransKey.", "errSessionExpired": "A sessão expirou. Abra o TransKey para entrar novamente.", "errFeatureDisabled": "Este recurso requer um plano pago.", "errDeviceLimit": "Dispositivos demais no plano gratuito. Faça upgrade.", "errQuota": "Cota diária excedida. Tente amanhã ou faça upgrade.", "errRateLimited": "Muitas solicitações. Aguarde um momento.", "errTooLong": "O texto é longo demais.", "errMaintenance": "O servidor está em manutenção. Tente novamente mais tarde.", "errNetwork": "Não foi possível conectar. Verifique sua internet e tente novamente.", "errGeneric": "Algo deu errado. Tente novamente."],
+        "ru": ["emptyResult": "Результат не получен. Нажмите ещё раз.", "textChanged": "Текст изменился во время обработки. Нажмите ещё раз.", "noFieldText": "В поле ввода нет текста.", "clipboardEmpty": "Вы ещё ничего не скопировали. Сначала скопируйте сообщение для перевода.", "openTransKey": "Открыть TransKey", "upgradeUnlimited": "Перейти на безлимит", "errNotLoggedIn": "Войдите в TransKey.", "errSessionExpired": "Сеанс истёк. Откройте TransKey, чтобы войти снова.", "errFeatureDisabled": "Эта функция доступна только на платном тарифе.", "errDeviceLimit": "Слишком много устройств на бесплатном тарифе. Перейдите на платный.", "errQuota": "Дневной лимит исчерпан. Попробуйте завтра или перейдите на платный тариф.", "errRateLimited": "Слишком много запросов. Подождите немного.", "errTooLong": "Текст слишком длинный.", "errMaintenance": "Сервер на обслуживании. Попробуйте позже.", "errNetwork": "Не удалось подключиться. Проверьте интернет и попробуйте снова.", "errGeneric": "Что-то пошло не так. Попробуйте снова."],
+        "th": ["emptyResult": "ไม่ได้รับผลลัพธ์ แตะอีกครั้ง", "textChanged": "ข้อความเปลี่ยนระหว่างประมวลผล แตะอีกครั้ง", "noFieldText": "ไม่มีข้อความในช่องพิมพ์", "clipboardEmpty": "ยังไม่ได้คัดลอกอะไร คัดลอกข้อความที่ต้องการแปลก่อน", "openTransKey": "เปิด TransKey", "upgradeUnlimited": "อัปเกรดเพื่อใช้งานไม่จำกัด", "errNotLoggedIn": "โปรดเข้าสู่ระบบ TransKey", "errSessionExpired": "เซสชันหมดอายุ เปิด TransKey เพื่อเข้าสู่ระบบอีกครั้ง", "errFeatureDisabled": "ฟีเจอร์นี้ต้องใช้แพ็กเกจแบบชำระเงิน", "errDeviceLimit": "แพ็กเกจฟรีมีอุปกรณ์มากเกินไป โปรดอัปเกรด", "errQuota": "ใช้โควตารายวันครบแล้ว ลองอีกครั้งพรุ่งนี้หรืออัปเกรด", "errRateLimited": "มีคำขอมากเกินไป โปรดรอสักครู่", "errTooLong": "ข้อความยาวเกินไป", "errMaintenance": "เซิร์ฟเวอร์อยู่ระหว่างปรับปรุง โปรดลองอีกครั้งภายหลัง", "errNetwork": "เชื่อมต่อไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง", "errGeneric": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง"],
+        "zh": ["emptyResult": "未收到结果，请再点一次。", "textChanged": "处理过程中文本已更改，请再点一次。", "noFieldText": "输入框中没有文字。", "clipboardEmpty": "还没有复制任何内容。请先复制要翻译的消息。", "openTransKey": "打开 TransKey", "upgradeUnlimited": "升级以无限使用", "errNotLoggedIn": "请登录 TransKey。", "errSessionExpired": "登录已过期。请打开 TransKey 重新登录。", "errFeatureDisabled": "此功能需要付费套餐。", "errDeviceLimit": "免费套餐的设备过多，请升级。", "errQuota": "今日额度已用完。请明天再试或升级。", "errRateLimited": "请求过多，请稍候。", "errTooLong": "文本过长。", "errMaintenance": "服务器正在维护，请稍后再试。", "errNetwork": "无法连接。请检查网络后重试。", "errGeneric": "出现问题，请重试。"],
+    ]
 
     private static let table: [String: [String: String]] = [
         "en": ["translate": "Translate", "reply": "Reply", "refine": "Refine", "undo": "Undo", "processing": "Processing…", "translation": "Translation", "close": "Close", "typingLanguage": "Typing language", "translationLanguage": "Translation language", "done": "Done", "swap": "⇄ Swap", "chooseTypingLanguage": "Choose the language you want to type", "sourceLanguage": "Source language", "translateTo": "Translate to", "autoDetect": "Auto detect", "enableFullAccess": "Enable Full Access", "fullAccessInfo": "Translate, Reply and Refine need Full Access. Turn it on:\nSettings → General → Keyboard → Keyboards → TransKey → Allow Full Access", "guideTitle": "Using the translate keyboard", "guideClipboard": "Copy their message, then tap to see what it says.", "guideReply": "Type your reply, then tap to translate it before sending.", "guideRefine": "Polish your text so it reads smoothly.", "gotIt": "Got it", "copy": "Copy", "copied": "Copied", "scamHigh": "Warning: this message shows signs of a scam", "scamLow": "Caution: this message could be a scam", "scamHint": "Be careful before replying, clicking links, or sending money."],

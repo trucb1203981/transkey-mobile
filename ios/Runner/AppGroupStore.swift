@@ -122,7 +122,12 @@ class AppGroupStore {
     }
 
     var replyTargetLang: String {
-        get { defaults?.string(forKey: kReplyTargetLang) ?? "en" }
+        // Unset or empty falls back to the translate target, as on Android
+        // (TransKeyIME: readReplyLang().ifEmpty { readTargetLang() }).
+        get {
+            let stored = defaults?.string(forKey: kReplyTargetLang) ?? ""
+            return stored.isEmpty ? targetLang : stored
+        }
         set { defaults?.set(newValue, forKey: kReplyTargetLang) }
     }
 
