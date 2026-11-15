@@ -722,5 +722,6 @@
   "ttsNatural": "Suara alami (online)",
   "ttsDevice": "Suara perangkat (offline)",
   "ttsUnsupported": "Bahasa ini tidak memiliki suara dalam mode yang dipilih.",
-  "ttsFailed": "Tidak dapat membacakan. Periksa koneksi lalu coba lagi."
+  "ttsFailed": "Tidak dapat membacakan. Periksa koneksi lalu coba lagi.",
+  "undo": "Urungkan"
 }

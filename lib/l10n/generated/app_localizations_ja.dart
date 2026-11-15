@@ -1770,4 +1770,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ttsFailed => '読み上げできません。接続を確認して再試行してください。';
+
+  @override
+  String get undo => '元に戻す';
 }

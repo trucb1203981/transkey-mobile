@@ -1851,4 +1851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ttsFailed =>
       'Could not play speech. Check your connection and try again.';
+
+  @override
+  String get undo => 'Undo';
 }

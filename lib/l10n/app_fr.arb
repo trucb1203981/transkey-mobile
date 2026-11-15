@@ -722,5 +722,6 @@
   "ttsNatural": "Voix naturelle (en ligne)",
   "ttsDevice": "Voix de l’appareil (hors ligne)",
   "ttsUnsupported": "Aucune voix pour cette langue dans le mode choisi.",
-  "ttsFailed": "Lecture impossible. Vérifiez votre connexion et réessayez."
+  "ttsFailed": "Lecture impossible. Vérifiez votre connexion et réessayez.",
+  "undo": "Annuler"
 }

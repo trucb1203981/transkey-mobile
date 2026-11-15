@@ -27,10 +27,15 @@ class ResultCard extends ConsumerWidget {
     required this.result,
     required this.isDark,
     required this.onCopy,
+    this.onUseSuggestion,
   });
 
   final TranslateResult result;
   final bool isDark;
+
+  /// Invoked when a suggested reply is tapped: the host puts it into the
+  /// input field (and copies it). Falls back to [onCopy] when null.
+  final void Function(String text)? onUseSuggestion;
 
   /// Invoked when the user taps anywhere on the result text OR the
   /// explicit copy icon. Host snackbar / haptic is its responsibility.
@@ -103,7 +108,7 @@ class ResultCard extends ConsumerWidget {
             _SuggestionList(
               suggestions: result.suggestions,
               isDark: isDark,
-              onCopy: onCopy,
+              onCopy: onUseSuggestion ?? onCopy,
             ),
 
           const SizedBox(height: AppSpacing.md),

@@ -1842,4 +1842,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ttsFailed => 'Không thể đọc. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get undo => 'Hoàn tác';
 }

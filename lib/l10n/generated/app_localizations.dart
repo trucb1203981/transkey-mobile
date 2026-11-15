@@ -3481,6 +3481,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not play speech. Check your connection and try again.'**
   String get ttsFailed;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

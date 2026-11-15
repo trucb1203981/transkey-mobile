@@ -1872,4 +1872,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ttsFailed =>
       'Vorlesen fehlgeschlagen. Verbindung prüfen und erneut versuchen.';
+
+  @override
+  String get undo => 'Rückgängig';
 }

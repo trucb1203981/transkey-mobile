@@ -1869,4 +1869,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ttsFailed =>
       'Lecture impossible. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get undo => 'Annuler';
 }

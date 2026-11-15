@@ -1747,4 +1747,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ttsFailed => '无法朗读，请检查网络连接后重试。';
+
+  @override
+  String get undo => '撤销';
 }

@@ -722,5 +722,6 @@
   "ttsNatural": "Natürliche Stimme (online)",
   "ttsDevice": "Gerätestimme (offline)",
   "ttsUnsupported": "Für diese Sprache ist im gewählten Modus keine Stimme verfügbar.",
-  "ttsFailed": "Vorlesen fehlgeschlagen. Verbindung prüfen und erneut versuchen."
+  "ttsFailed": "Vorlesen fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+  "undo": "Rückgängig"
 }

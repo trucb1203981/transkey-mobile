@@ -1843,4 +1843,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ttsFailed => 'تعذرت القراءة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get undo => 'تراجع';
 }

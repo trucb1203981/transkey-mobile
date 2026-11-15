@@ -722,5 +722,6 @@
   "ttsNatural": "Giọng tự nhiên (cần mạng)",
   "ttsDevice": "Giọng trên thiết bị (ngoại tuyến)",
   "ttsUnsupported": "Ngôn ngữ này chưa có giọng trong chế độ đã chọn.",
-  "ttsFailed": "Không thể đọc. Hãy kiểm tra kết nối rồi thử lại."
+  "ttsFailed": "Không thể đọc. Hãy kiểm tra kết nối rồi thử lại.",
+  "undo": "Hoàn tác"
 }

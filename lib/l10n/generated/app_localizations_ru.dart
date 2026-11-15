@@ -1860,4 +1860,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get ttsFailed =>
       'Не удалось прочитать. Проверьте подключение и повторите попытку.';
+
+  @override
+  String get undo => 'Отменить';
 }

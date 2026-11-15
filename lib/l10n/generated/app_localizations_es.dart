@@ -1864,4 +1864,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ttsFailed =>
       'No se pudo leer. Revisa la conexión e inténtalo de nuevo.';
+
+  @override
+  String get undo => 'Deshacer';
 }

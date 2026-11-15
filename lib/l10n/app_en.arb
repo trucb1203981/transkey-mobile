@@ -741,5 +741,6 @@
   "ttsNatural": "Natural voice (online)",
   "ttsDevice": "Device voice (offline)",
   "ttsUnsupported": "This language has no voice in the selected mode.",
-  "ttsFailed": "Could not play speech. Check your connection and try again."
+  "ttsFailed": "Could not play speech. Check your connection and try again.",
+  "undo": "Undo"
 }

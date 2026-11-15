@@ -722,5 +722,6 @@
   "ttsNatural": "自然语音（在线）",
   "ttsDevice": "设备语音（离线）",
   "ttsUnsupported": "所选模式暂不支持此语言的语音。",
-  "ttsFailed": "无法朗读，请检查网络连接后重试。"
+  "ttsFailed": "无法朗读，请检查网络连接后重试。",
+  "undo": "撤销"
 }

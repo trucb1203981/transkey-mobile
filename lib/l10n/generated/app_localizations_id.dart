@@ -1857,4 +1857,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ttsFailed =>
       'Tidak dapat membacakan. Periksa koneksi lalu coba lagi.';
+
+  @override
+  String get undo => 'Urungkan';
 }

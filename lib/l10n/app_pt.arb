@@ -722,5 +722,6 @@
   "ttsNatural": "Voz natural (online)",
   "ttsDevice": "Voz do dispositivo (offline)",
   "ttsUnsupported": "Este idioma não tem voz no modo selecionado.",
-  "ttsFailed": "Não foi possível ler. Verifique a conexão e tente novamente."
+  "ttsFailed": "Não foi possível ler. Verifique a conexão e tente novamente.",
+  "undo": "Desfazer"
 }

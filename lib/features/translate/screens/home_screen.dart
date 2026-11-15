@@ -469,12 +469,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// Reply or refine just finished — directly replace the input text with
   /// the result and offer undo. Mirrors the keyboard's Trau chuốt chip
   /// and desktop Cmd+Shift+R flow where the result replaces the input.
-  void _onAutoReplace(String result, AppLocalizations l) {
+  ///
+  /// [keepResult]: a tapped suggested reply keeps the card, so the user can
+  /// still pick another suggestion.
+  void _onAutoReplace(String result, AppLocalizations l,
+      {bool keepResult = false}) {
     if (result.isEmpty) return;
     final originalSource = _textController.text;
     _textController.text = result;
     // Clear the ResultCard so only the replaced input is visible.
-    ref.read(translateProvider.notifier).clearResult();
+    if (!keepResult) ref.read(translateProvider.notifier).clearResult();
     Clipboard.setData(ClipboardData(text: result));
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
@@ -483,7 +487,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         content: Text(l.copied),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: 'Undo',
+          label: l.undo,
           onPressed: () {
             _textController.text = originalSource;
             messenger.hideCurrentSnackBar();
@@ -817,6 +821,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               result: result,
               isDark: isDark,
               onCopy: _copyToClipboard,
+              // A suggested reply goes into the input field (and is copied).
+              onUseSuggestion: (text) => _onAutoReplace(
+                  text, AppLocalizations.of(context)!,
+                  keepResult: true),
             ),
 
           if (isLoading)

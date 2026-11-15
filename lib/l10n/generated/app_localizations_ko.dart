@@ -1776,4 +1776,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ttsFailed => '읽을 수 없습니다. 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get undo => '실행 취소';
 }

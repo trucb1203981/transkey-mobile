@@ -1833,4 +1833,7 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get ttsFailed =>
       'ไม่สามารถอ่านได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get undo => 'เลิกทำ';
 }
