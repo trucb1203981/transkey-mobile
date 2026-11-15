@@ -13,13 +13,19 @@ final class PinyinHanziConverter {
     private static let maxSylLen = 6   // longest pinyin syllable (e.g. zhuang)
     private static let maxWord = 6     // longest word (syllables) to group
 
+    private let resource: String
+
+    init(traditional: Bool = false) {
+        resource = traditional ? "zhdict_traditional" : "zhdict"
+    }
+
     private var dict: CJKDictionary?
     private var syllables: Set<String> = []
     var isReady: Bool { dict?.isReady == true }
 
     func ensureLoaded() {
         guard dict == nil else { return }
-        let d = CJKDictionary(resource: "zhdict")
+        let d = CJKDictionary(resource: resource)
         syllables = Set(d.strings("SELECT s FROM syllables", []))
         dict = d
     }

@@ -25,7 +25,8 @@ final class LanguagePairPickerView: UIView, UITableViewDataSource, UITableViewDe
     /// Built-in fallback, same as the app's Language model. Used only until
     /// the app has mirrored the server catalog (pre-login first run).
     static let fallbackLanguages: [(code: String, name: String)] = [
-        ("vi", "Tiếng Việt"), ("en", "English"), ("ja", "日本語"), ("zh", "中文"),
+        ("vi", "Tiếng Việt"), ("en", "English"), ("ja", "日本語"),
+        ("zh", "Chinese (Simplified)"), ("zh-TW", "Chinese (Traditional)"),
         ("ko", "한국어"), ("fr", "Français"), ("es", "Español"), ("de", "Deutsch"),
         ("ru", "Русский"), ("th", "ไทย"), ("id", "Bahasa Indonesia"),
         ("pt", "Português"), ("it", "Italiano"), ("ar", "العربية"), ("hi", "हिन्दी"),
@@ -41,10 +42,19 @@ final class LanguagePairPickerView: UIView, UITableViewDataSource, UITableViewDe
               let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
             return fallbackLanguages
         }
-        let parsed: [(String, String)] = arr.compactMap { obj in
+        var parsed: [(String, String)] = arr.compactMap { obj in
             guard let code = obj["code"] as? String, !code.isEmpty else { return nil }
+            if code == "zh" { return (code, "Chinese (Simplified)") }
+            if code == "zh-TW" { return (code, "Chinese (Traditional)") }
             let label = (obj["label"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? code
             return (code, label)
+        }
+        if parsed.contains(where: { $0.0 == "zh" }),
+           let index = parsed.firstIndex(where: { $0.0 == "zh-TW" }) {
+            let traditional = parsed.remove(at: index)
+            if let simplified = parsed.firstIndex(where: { $0.0 == "zh" }) {
+                parsed.insert(traditional, at: simplified + 1)
+            }
         }
         return parsed.isEmpty ? fallbackLanguages : parsed
     }
@@ -53,13 +63,10 @@ final class LanguagePairPickerView: UIView, UITableViewDataSource, UITableViewDe
     /// first, then A→Z by English name - the Android picker order. The Latin
     /// languages share the QWERTY layout with the long-press accent popup,
     /// exactly like Android's DE/ES/FR/ID/IT/PT modes.
-    static let typingLanguages: [(code: String, name: String)] = [
-        ("vi", "Tiếng Việt (Telex)"), ("vi_vni", "Tiếng Việt (VNI)"), ("en", "English"),
-        ("ar", "العربية"), ("zh", "中文 (拼音)"), ("fr", "Français"), ("de", "Deutsch"),
-        ("id", "Bahasa Indonesia"), ("it", "Italiano"), ("ja", "日本語 (ローマ字)"),
-        ("ja_flick", "日本語 (フリック)"),
-        ("ko", "한국어"), ("pt", "Português"), ("ru", "Русский"), ("es", "Español"), ("th", "ไทย"),
-    ]
+    static let typingLanguages: [(code: String, name: String)] = KeyboardViewController.typingLangs.map { code in
+        let name = KeyboardViewController.typingLanguageNames[code] ?? code
+        return (code, code == "zh" || code == "zh-TW" ? "\(name) - Pinyin" : name)
+    }
 
     var onDone: (() -> Void)?
     var onChanged: (() -> Void)?

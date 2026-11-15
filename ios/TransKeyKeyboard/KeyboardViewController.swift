@@ -185,13 +185,14 @@ class KeyboardViewController: UIInputViewController {
         "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ",
     ]
 
-    /// Space-bar label, like the system keyboard naming its language.
-    private static let autonyms: [String: String] = [
-        "auto": "Auto", "vi": "Tiếng Việt", "vi_vni": "Tiếng Việt (VNI)",
-        "en": "English", "ja": "日本語",
-        "ja_flick": "日本語", "zh": "中文", "ko": "한국어", "fr": "Français", "es": "Español",
-        "de": "Deutsch", "ru": "Русский", "th": "ไทย", "id": "Bahasa Indonesia",
-        "pt": "Português", "it": "Italiano", "ar": "العربية", "hi": "हिन्दी",
+    /// English names keep typing modes identifiable across interface languages.
+    static let typingLanguageNames: [String: String] = [
+        "vi": "Vietnamese (Telex)", "vi_vni": "Vietnamese (VNI)",
+        "en": "English", "ja": "Japanese (Romaji)", "ja_flick": "Japanese (Flick)",
+        "zh": "Chinese (Simplified)", "zh-TW": "Chinese (Traditional)",
+        "ko": "Korean (2-set)", "fr": "French", "es": "Spanish",
+        "de": "German", "ru": "Russian (Standard)", "th": "Thai", "id": "Indonesian",
+        "pt": "Portuguese", "it": "Italian", "ar": "Arabic",
     ]
 
     // MARK: - State
@@ -224,7 +225,11 @@ class KeyboardViewController: UIInputViewController {
     // pinyin buffer with live hanzi candidates - ports of the Android engines.
     private let romaji = RomajiKanaConverter()
     private lazy var kanjiConv = KanaKanjiConverter()
-    private lazy var pinyinConv = PinyinHanziConverter()
+    private lazy var simplifiedPinyin = PinyinHanziConverter()
+    private lazy var traditionalPinyin = PinyinHanziConverter(traditional: true)
+    private var pinyinConv: PinyinHanziConverter {
+        inputLang == "zh-TW" ? traditionalPinyin : simplifiedPinyin
+    }
     /// Raw pinyin run shown in the field; candidates update on each letter.
     private var pinyin = ""
     private var zhCandidates: [String] = []
@@ -282,7 +287,7 @@ class KeyboardViewController: UIInputViewController {
     /// plus a full syllable table read - a visible freeze if the user hits
     /// space before the first candidate appears. Mirrors Android's `prewarmJa`.
     private func prewarmCJK() {
-        if inputLang == "zh" {
+        if isZh {
             let conv = pinyinConv
             lookupQueue.async { conv.ensureLoaded() }
         } else if isJa {
@@ -302,11 +307,13 @@ class KeyboardViewController: UIInputViewController {
     /// Every language the keyboard can type, offered in the typing picker.
     /// Latin languages (de/es/fr/id/it/pt) share QWERTY + the accent popup,
     /// mirroring the Android typing modes.
-    static let typingLangs = ["vi", "vi_vni", "en", "ar", "zh", "fr", "de", "id", "it", "ja", "ja_flick", "ko", "pt", "ru", "es", "th"]
+    static let typingLangs = ["vi", "vi_vni", "en", "ar", "zh", "zh-TW", "fr", "de", "id", "it", "ja", "ja_flick", "ko", "pt", "ru", "es", "th"]
 
     /// Both Japanese modes (romaji qwerty + 12-key flick) drive the SAME kana
     /// buffer + henkan, so every conversion check uses this instead of a bare
     /// `inputLang == "ja"`.
+    private var isZh: Bool { inputLang == "zh" || inputLang == "zh-TW" }
+
     private var isJa: Bool { inputLang == "ja" || inputLang == "ja_flick" }
 
     // Set on every edit we make through the proxy; textDidChange uses it to
@@ -1379,7 +1386,7 @@ class KeyboardViewController: UIInputViewController {
         lookupSeq &+= 1
         let seq = lookupSeq
 
-        if inputLang == "zh", !pinyin.isEmpty {
+        if isZh, !pinyin.isEmpty {
             let query = pinyin
             // Show the RAW pinyin, never the previous keystroke's candidates.
             // Those belong to a shorter buffer, and leaving them on the bar
@@ -1394,11 +1401,12 @@ class KeyboardViewController: UIInputViewController {
             // Touch the lazy var HERE, on the main thread: initialising it from
             // the lookup queue would race the main thread doing the same.
             let conv = pinyinConv
+            let language = inputLang
             scheduleLookup { [weak self] in
                 let cands = conv.convert(query)
                 DispatchQueue.main.async {
                     guard let self, seq == self.lookupSeq,
-                          self.inputLang == "zh", self.pinyin == query else { return }
+                          self.inputLang == language, self.pinyin == query else { return }
                     self.zhCandidates = cands
                     self.zhCandidatesQuery = query
                     self.showCandidates(cands.isEmpty ? [query] : cands)
@@ -1565,7 +1573,7 @@ class KeyboardViewController: UIInputViewController {
         guard barCandidates.indices.contains(sender.tag) else { return }
         let word = barCandidates[sender.tag]
         playClick()
-        if inputLang == "zh", !pinyin.isEmpty {
+        if isZh, !pinyin.isEmpty {
             commitZh(word)
             return
         }
@@ -1753,8 +1761,7 @@ class KeyboardViewController: UIInputViewController {
                 btn.setTitle(spaceLabel, for: .normal)
                 btn.setTitleColor(.secondaryLabel, for: .normal)
                 btn.titleLabel?.font = .systemFont(ofSize: 15)
-                // "Tiếng Việt (VNI)" is the longest autonym; shrink it rather
-                // than let the space bar truncate it to an ellipsis.
+                // Fit English language and variant names without truncation.
                 btn.titleLabel?.adjustsFontSizeToFitWidth = true
                 btn.titleLabel?.minimumScaleFactor = 0.75
             case .ret:
@@ -1843,15 +1850,16 @@ class KeyboardViewController: UIInputViewController {
     }
 
     private var spaceLabel: String {
-        Self.autonyms[inputLang] ?? inputLang
+        Self.typingLanguageNames[inputLang] ?? inputLang
     }
 
-    /// The action-bar typing-language chip: short language code, except the
-    /// flick mode which shows かな so the two Japanese modes are distinct.
+    /// Compact English labels distinguish script and layout variants.
     private var inputLangChipLabel: String {
         switch inputLang {
-        case "ja_flick": return "かな"
+        case "ja_flick": return "Flick"
         case "vi_vni": return "VNI"
+        case "zh": return "Simpl."
+        case "zh-TW": return "Trad."
         default: return inputLang.uppercased()
         }
     }
@@ -2368,7 +2376,7 @@ class KeyboardViewController: UIInputViewController {
             let prev = romaji.composingText
             romaji.input(c)
             applyComposingDiff(from: prev, to: romaji.composingText)
-        } else if isLetter && inputLang == "zh", let c = out.first,
+        } else if isLetter && isZh, let c = out.first,
                   c.isASCII, c.isLetter, c.isLowercase {
             // Accumulate latin pinyin with live hanzi candidates on the bar.
             let prev = pinyin
@@ -2466,7 +2474,7 @@ class KeyboardViewController: UIInputViewController {
             if startJaConversion() { return }
         }
         // Chinese: space commits the top hanzi candidate (no space typed).
-        if inputLang == "zh", !pinyin.isEmpty {
+        if isZh, !pinyin.isEmpty {
             // Only trust cached candidates that belong to THIS buffer. Lookup
             // is asynchronous, so a fast typist can hit space while the answer
             // for a shorter pinyin is still on screen; fall back to a direct
@@ -2482,7 +2490,9 @@ class KeyboardViewController: UIInputViewController {
                 // now, and `pendingLookup.cancel()` does not stop one already
                 // in flight, so an unsynchronised main-thread call here is a
                 // real data race (and could open the database twice).
-                top = lookupQueue.sync { pinyinConv.convert(pinyin).first } ?? pinyin
+                let conv = pinyinConv
+                let query = pinyin
+                top = lookupQueue.sync { conv.convert(query).first } ?? query
             }
             commitZh(top)
             return
@@ -2499,7 +2509,7 @@ class KeyboardViewController: UIInputViewController {
             if prior.isLetter || prior.isNumber {
                 noteInternalEdit()
                 textDocumentProxy.deleteBackward()
-                let cjk = inputLang == "zh" || isJa
+                let cjk = isZh || isJa
                 textDocumentProxy.insertText(cjk ? "。" : ". ")
                 lastSpaceTap = .distantPast
                 maybeAutoShift()
@@ -2835,7 +2845,7 @@ class KeyboardViewController: UIInputViewController {
         guard layer == .letters, shiftState == .off else { return }
         guard currentLayout.hasShift, currentLayout.shiftRows == nil else { return }
         // ja/zh ride the QWERTY layout but type CJK - no sentence caps.
-        guard inputLang != "ja", inputLang != "zh" else { return }
+        guard !isJa, !isZh else { return }
         guard textDocumentProxy.autocapitalizationType == .sentences else { return }
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let shouldCap: Bool
