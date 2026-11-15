@@ -35,6 +35,10 @@ class _QuickEntrySectionState extends ConsumerState<QuickEntrySection>
   /// confirmed add is remembered here.
   static const _kTileAdded = 'tk_quick_tile_added';
 
+  /// How long to watch for the widget after the launcher accepted the request.
+  static const _widgetPollTries = 5;
+  static const _widgetPollGap = Duration(milliseconds: 1500);
+
   bool _widgetAdded = false;
   bool _tileAdded = false;
   bool _busy = false;
@@ -95,7 +99,32 @@ class _QuickEntrySectionState extends ConsumerState<QuickEntrySection>
             await _channel.invokeMethod<bool>('requestPinWidget') ?? false;
       } catch (_) {}
       _track(_Kind.widget, requested ? 'requested' : 'manual');
-      if (!requested && mounted) await _showManual(_Kind.widget);
+      if (!requested) {
+        if (mounted) await _showManual(_Kind.widget);
+        return;
+      }
+      // "Requested" is not "added". Some launchers accept the request and
+      // then drop it without a word: Xiaomi asks for a home-screen shortcut
+      // permission behind a 7 second countdown that defaults to deny, and
+      // every later request fails silently. So watch for the widget, and if
+      // it never shows up while the user is still looking at this screen,
+      // give them the steps instead of a button that does nothing.
+      for (var i = 0; i < _widgetPollTries; i++) {
+        await Future<void>.delayed(_widgetPollGap);
+        if (!mounted) return;
+        if ((await _status())['widgetAdded'] == true) {
+          if (mounted) setState(() => _widgetAdded = true);
+          _track(_Kind.widget, 'added');
+          return;
+        }
+      }
+      // Not resumed = a launcher dialog is still open over us; the resume
+      // refresh picks the result up when the user comes back.
+      if (mounted &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _track(_Kind.widget, 'not_added');
+        await _showManual(_Kind.widget);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
