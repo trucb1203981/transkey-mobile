@@ -823,7 +823,11 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         jaConverting = false; jaCandidates = emptyList(); jaCandIdx = 0; jaReading = ""
         pinyin.setLength(0); zhCandidates = emptyList()
         clearSuggestions()
-        abortAction()          // drop any feature request tied to the old field
+        // Drop any feature request tied to the old field. A restart
+        // (restarting=true) is usually the SAME field (see below), so the
+        // request stays alive; the field-equality check in onTranslateResult
+        // still refuses to replace text that changed meanwhile.
+        if (!restarting) abortAction()
         // Only a GENUINELY new field has nothing to undo. Many apps call
         // restartInput (restarting=true) on the SAME field right after our
         // whole-field replace - clearing undo there would hide the chip the
@@ -1917,7 +1921,11 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             Toast.makeText(this, localized(R.string.bubble_panel_app_not_ready), Toast.LENGTH_LONG).show()
             return
         }
-        val targetLang = readTargetLang()
+        // The compose chip writes the user's OWN outgoing text, so it targets
+        // the reply language (falling back to the general target), not the
+        // reading pair's target: with Auto->VI set for reading, a Vietnamese
+        // draft must not go out as vi->vi (and spend quota).
+        val targetLang = readReplyLang().ifEmpty { readTargetLang() }
         val reqId = imeReqSeq.incrementAndGet()
         currentActionReq = reqId
         actionInFlight = true
@@ -1927,7 +1935,9 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             // the scam signal (which judges a RECEIVED message) is ignored here.
             mainHandler.post { onTranslateResult(reqId, translation, error, errorCode) }
         }
-        invokeTranslate(engine, text, mode, targetLang, reqId, attempt = 0)
+        // ownDraft: Dart skips the scam check and reply suggestions, which the
+        // field flow ignores anyway (smaller, faster prompt).
+        invokeTranslate(engine, text, mode, targetLang, reqId, attempt = 0, ownDraft = true)
     }
 
     /** Read the entire field regardless of cursor position. */
@@ -1953,6 +1963,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         targetLang: String,
         reqId: Long,
         attempt: Int,
+        ownDraft: Boolean,
     ) {
         val channel = io.flutter.plugin.common.MethodChannel(
             engine.dartExecutor.binaryMessenger, BubbleService.METHOD_CHANNEL,
@@ -1962,6 +1973,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             "mode" to mode,
             "targetLang" to targetLang,
             "requestId" to reqId,
+            "ownDraft" to ownDraft,
         )
         channel.invokeMethod(
             "translateText",
@@ -1974,7 +1986,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 override fun notImplemented() {
                     if (attempt < 5) {
                         mainHandler.postDelayed({
-                            invokeTranslate(engine, text, mode, targetLang, reqId, attempt + 1)
+                            invokeTranslate(engine, text, mode, targetLang, reqId, attempt + 1, ownDraft)
                         }, 300L)
                     } else {
                         mainHandler.post {
@@ -2064,8 +2076,9 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         TransKeyApp.registerImeResult(reqId) { translation, error, errorCode, scam ->
             mainHandler.post { onClipboardResult(reqId, translation, error, errorCode, scam) }
         }
-        // Plain translate of the copied message (never the reply engine).
-        invokeTranslate(engine, text, "translate", targetLang, reqId, attempt = 0)
+        // Plain translate of the copied message (never the reply engine). A
+        // RECEIVED message: keeps the scam check.
+        invokeTranslate(engine, text, "translate", targetLang, reqId, attempt = 0, ownDraft = false)
     }
 
     /** Paste plain clipboard text at the caret or over the current selection. */
