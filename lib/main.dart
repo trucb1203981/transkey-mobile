@@ -24,6 +24,8 @@ import 'features/translate/providers/features_provider.dart';
 import 'features/history/providers/history_provider.dart';
 import 'features/history/storage/history_store.dart';
 import 'features/translate/services/bubble_translate_cache.dart';
+import 'features/translate/services/surface_translator.dart';
+import 'features/translate/services/text_request.dart';
 import 'features/translate/services/tts_service.dart';
 import 'features/translate/providers/language_settings_provider.dart';
 import 'features/translate/models/translate_models.dart';
@@ -439,6 +441,9 @@ void _wireBubbleChannel() {
       final targetLang = (args['targetLang'] as String?) ?? 'en';
       final reqId = (args['requestId'] as num?)?.toInt() ?? -1;
       final replyToOriginal = args['replyToOriginal'] as String?;
+      // The keyboard's compose chips send the user's OWN draft: no received
+      // message to scam-check, no reply to suggest.
+      final ownDraft = args['ownDraft'] == true;
       if (text != null && text.isNotEmpty) {
         _rootContainer.read(trackingServiceProvider).event(
           'bubble_translate',
@@ -450,7 +455,8 @@ void _wireBubbleChannel() {
           },
         );
         // Run async without awaiting so the Result.success() returns immediately.
-        unawaited(_translateForBubble(text, mode, targetLang, reqId, replyToOriginal: replyToOriginal));
+        unawaited(_translateForBubble(text, mode, targetLang, reqId,
+            replyToOriginal: replyToOriginal, ownDraft: ownDraft));
       }
       return null;
     }
@@ -942,18 +948,33 @@ Future<List<String>> _lensBatchChunk(
   }
 }
 
+/// Runs keyboard + bubble text requests: shared cache, 15 s timeout whose
+/// late result still fills the cache (the call is billed anyway, so the
+/// retry is free), and one shared HTTP call for identical in-flight requests.
+final _surfaceTranslator = SurfaceTranslator(
+  cache: _bubbleTranslateCache,
+  post: (endpoint, body) async => (await _rootContainer
+          .read(apiClientProvider)
+          .dio
+          .post(endpoint, data: body))
+      .data,
+);
+
 Future<void> _translateForBubble(
   String text,
   String mode,
   String targetLang,
   int requestId, {
   String? replyToOriginal,
+  bool ownDraft = false,
 }) async {
   try {
     final session = await _rootContainer.read(sessionStoreProvider).load();
     if (session == null || session.accessToken.isEmpty) {
       await _sendResultToBubble(
-          error: 'Please log in to TransKey', requestId: requestId);
+          error: SurfaceErrorCode.messageFor(SurfaceErrorCode.notLoggedIn),
+          errorCode: SurfaceErrorCode.notLoggedIn,
+          requestId: requestId);
       return;
     }
 
@@ -963,224 +984,67 @@ Future<void> _translateForBubble(
     // values, so a toggle the user just flipped in the popup would have no
     // effect on the very next bubble-triggered translation.
     await prefs.reload();
-    final romanizationEnabled = prefs.getBool('tk_romanization') ?? false;
-    final sourceLang = prefs.getString('tk_source_lang') ?? 'auto';
-    final toneValue = prefs.getString('tk_tone_override') ?? '';
-    final replyToneOverride = prefs.getString('tk_reply_tone_override') ?? '';
-    final replyLang = prefs.getString('tk_reply_lang') ?? '';
-    final replySourceLang = prefs.getString('tk_reply_source_lang') ?? 'auto';
-    final replySuggestions = prefs.getBool('tk_reply_suggestions') ?? false;
 
-    // Reply mode honours user's reply-specific preferences. Tone/target fall
-    // back to the general translate value when the reply-specific one is
-    // empty. Source does NOT fall back: the reply is composed in the OTHER
-    // party's language, independent from the read/translate pair (matches
-    // iOS's AppGroupStore.replySourceLang, which also defaults to "auto"
-    // rather than mirroring sourceLang).
-    final isReply = mode == 'reply';
-    final effectiveTone =
-        isReply && replyToneOverride.isNotEmpty ? replyToneOverride : toneValue;
-    final effectiveTargetLang =
-        isReply && replyLang.isNotEmpty ? replyLang : targetLang;
-    final effectiveSourceLang = isReply ? replySourceLang : sourceLang;
-
-    final endpoint = switch (mode) {
-      'summarize' => '/summarize',
-      'explain' => '/explain',
-      'refine' => '/refine',
-      _ => '/translate', // translate + reply
-    };
-
-    final Map<String, dynamic> body = switch (mode) {
-      'refine' => {
-          'text': text,
-          if (toneValue.isNotEmpty) 'toneOverride': toneValue,
-        },
-      'reply' => {
-          'text': text,
-          'targetLang': effectiveTargetLang,
-          'isReply': true,
-          if (replyToOriginal != null) 'replyToOriginal': replyToOriginal,
-          if (effectiveSourceLang != 'auto') 'sourceLang': effectiveSourceLang,
-          if (romanizationEnabled) 'withRomanization': true,
-          if (effectiveTone.isNotEmpty) 'toneOverride': effectiveTone,
-          // Reply mode produces a single targeted reply that the user pastes
-          // straight back — suggesting more replies on top would just be
-          // noise (and pay for a bigger combined prompt). Suggestions live
-          // on the plain translate flow only.
-        },
-      'translate' => {
-          'text': text,
-          'targetLang': effectiveTargetLang,
-          if (sourceLang != 'auto') 'sourceLang': sourceLang,
-          if (romanizationEnabled) 'withRomanization': true,
-          if (effectiveTone.isNotEmpty) 'toneOverride': effectiveTone,
-          // Match desktop: ask for quick-reply suggestions on the regular
-          // translate flow too. Backend gates with `looksConversational(text)`
-          // so non-conversational input still pays only the translate-only
-          // prompt cost.
-          if (replySuggestions) 'suggestReplies': true,
-          // Scam warning on the RECEIVED message. Reply mode omits it (that
-          // translates the user's own outgoing draft). Server gates on the
-          // plan's scam_detection flag + conversational text.
-          'scamCheck': true,
-        },
-      _ => {
-          'text': text,
-          'targetLang': effectiveTargetLang,
-          if (sourceLang != 'auto') 'sourceLang': sourceLang,
-          if (romanizationEnabled) 'withRomanization': true,
-          if (toneValue.isNotEmpty) 'toneOverride': toneValue,
-        },
-    };
-
-    // Smart cache: an identical request (same text + langs + mode + tone +
-    // flags) reuses the stored result with NO paid API round-trip.
-    final cacheKey = BubbleTranslateCache.keyFor(
+    // ONE request builder for every surface (in-app uses it too), so the
+    // same action sends the same body and shares the same cache entry.
+    final req = buildTextRequest(
       text: text,
       mode: mode,
-      targetLang: effectiveTargetLang,
-      sourceLang: effectiveSourceLang,
-      tone: effectiveTone,
-      romanization: romanizationEnabled,
-      suggestReplies: replySuggestions,
-      replyToOriginal: isReply ? replyToOriginal : null,
+      targetLang: targetLang,
+      prefs: TextRequestPrefs.fromPrefs(prefs),
+      replyToOriginal: replyToOriginal,
+      ownDraft: ownDraft,
     );
-    final cached = await _bubbleTranslateCache.get(cacheKey);
-    if (cached != null) {
-      debugPrint('[BubbleTranslate] cache HIT mode=$mode '
-          'tgt=$effectiveTargetLang len=${text.trim().length} (no server call)');
+    final outcome = await _surfaceTranslator.run(req);
+    debugPrint('[BubbleTranslate] mode=$mode tgt=${req.targetLang} '
+        'len=${text.trim().length} cache=${outcome.fromCache} '
+        'shared=${outcome.shared} error=${outcome.errorCode}');
+    final r = outcome.result;
+    if (r == null) {
       await _sendResultToBubble(
-        translation: cached['translation'] as String? ?? '',
-        romanization: cached['romanization'] as String?,
-        detectedLang: cached['detectedLang'] as String?,
-        suggestionSources:
-            (cached['suggestionSources'] as List?)?.cast<String>() ?? const [],
-        suggestionTargets:
-            (cached['suggestionTargets'] as List?)?.cast<String>() ?? const [],
-        scamLevel: cached['scamLevel'] as String?,
-        scamType: cached['scamType'] as String?,
-        scamReason: cached['scamReason'] as String?,
-        requestId: requestId,
-      );
+          error: outcome.errorMessage,
+          errorCode: outcome.errorCode,
+          requestId: requestId);
       return;
     }
-
-    debugPrint('[BubbleTranslate] cache MISS mode=$mode '
-        'tgt=$effectiveTargetLang len=${text.trim().length} -> server');
-    final api = _rootContainer.read(apiClientProvider);
-    final response = await api.dio
-        .post(endpoint, data: body)
-        .timeout(const Duration(seconds: 15));
-    final data = response.data as Map?;
-
-    final output = (data?['translation'] ??
-            data?['summary'] ??
-            data?['explanation'] ??
-            data?['refined'] ??
-            data?['text']) as String? ??
-        '';
-    if (output.isEmpty) {
-      await _sendResultToBubble(
-          error: 'Empty response from server', requestId: requestId);
-      return;
-    }
-    final romanization = data?['romanization'] as String?;
-    final detectedLang = data == null ? null : parseDetectedLanguage(data);
-    // Suggestions arrive as [{source, target}, ...]. Pass as two parallel
-    // string arrays so the platform channel can use plain primitives — the
-    // popup renders both (bilingual, like desktop) and copies the SOURCE
-    // string on tap (the reply to send back to the conversation partner).
-    final rawSuggestions = data?['suggestions'] as List?;
-    final pairs = rawSuggestions
-            ?.whereType<Map>()
-            .map((s) => (
-                  source: (s['source'] as String? ?? '').trim(),
-                  target: (s['target'] as String? ?? '').trim(),
-                ))
-            .where((p) => p.source.isNotEmpty || p.target.isNotEmpty)
-            .toList(growable: false) ??
-        const [];
-    // Scam warning (server drops "none", so absent = safe). Flattened to
-    // primitives for the platform channel, like suggestions.
-    final scam = data?['scamRisk'] as Map?;
-    final scamLevel = scam?['level'] as String?;
-    final scamType = scam?['type'] as String?;
-    final scamReason = scam?['reason'] as String?;
     await _sendResultToBubble(
-      translation: output,
-      romanization: romanization,
-      detectedLang: detectedLang,
-      suggestionSources: pairs.map((p) => p.source).toList(growable: false),
-      suggestionTargets: pairs.map((p) => p.target).toList(growable: false),
-      scamLevel: scamLevel,
-      scamType: scamType,
-      scamReason: scamReason,
+      translation: r.translation,
+      romanization: r.romanization,
+      detectedLang: r.detectedLang,
+      suggestionSources: r.suggestionSources,
+      suggestionTargets: r.suggestionTargets,
+      scamLevel: r.scamLevel,
+      scamType: r.scamType,
+      scamReason: r.scamReason,
       requestId: requestId,
     );
 
-    // Cache the fresh result so an identical future request is instant + free.
-    unawaited(_bubbleTranslateCache.put(cacheKey, {
-      'translation': output,
-      'romanization': romanization,
-      'detectedLang': detectedLang,
-      'suggestionSources': pairs.map((p) => p.source).toList(growable: false),
-      'suggestionTargets': pairs.map((p) => p.target).toList(growable: false),
-      if (scamLevel != null) 'scamLevel': scamLevel,
-      if (scamType != null) 'scamType': scamType,
-      if (scamReason != null) 'scamReason': scamReason,
-    }));
-
     // Save to history for translate/reply modes if user has historySave on
-    // (default true). Mirrors the in-app flow in translate_provider.dart.
+    // (default true), only for a newly paid result (a cache replay or a
+    // joined call is not a new translation). Mirrors translate_provider.dart.
     final historySave = prefs.getBool('tk_history_save') ?? true;
-    if (historySave && (mode == 'translate' || mode == 'reply')) {
+    if (outcome.isFresh &&
+        historySave &&
+        (mode == 'translate' || mode == 'reply')) {
       final modeEnum = mode == 'reply' ? TranslateMode.reply : TranslateMode.translate;
       unawaited(
         _rootContainer.read(historyProvider.notifier).addFromTranslate(
               sourceText: text,
-              translation: output,
-              sourceLang: detectedLang ?? effectiveSourceLang,
-              targetLang: effectiveTargetLang,
-              romanization: romanization,
+              translation: r.translation,
+              sourceLang: r.detectedLang ?? req.sourceLang,
+              targetLang: req.targetLang,
+              romanization: r.romanization,
               mode: modeEnum,
             ),
       );
     }
-  } on DioException catch (e) {
-    debugPrint('[BubbleTranslate] Dio error: ${e.response?.statusCode} ${e.message}');
-    final friendly = _friendlyDioError(e);
-    await _sendResultToBubble(
-        error: friendly.message, errorCode: friendly.code, requestId: requestId);
   } catch (e) {
     debugPrint('[BubbleTranslate] Error: $e');
     await _sendResultToBubble(
-        error: 'Translation failed', requestId: requestId);
+        error: SurfaceErrorCode.messageFor(SurfaceErrorCode.failed),
+        errorCode: SurfaceErrorCode.failed,
+        requestId: requestId);
   }
-}
-
-/// Maps a DioException to a human-readable message plus a machine-readable
-/// `code` (only set for cases a caller needs to branch on, e.g. the keyboard's
-/// quota banner). Message wording is aligned with ApiException.fromDio so the
-/// bubble overlay and the in-app error UI stay consistent for the same codes.
-({String message, String? code}) _friendlyDioError(DioException e) {
-  final status = e.response?.statusCode;
-  final body = e.response?.data;
-  final serverCode =
-      body is Map ? (body['code'] ?? body['error']) as String? : null;
-
-  final isQuota = status == 429 && serverCode == 'quota_exceeded';
-  final message = switch (status) {
-    401 => 'Please log in to TransKey',
-    403 when serverCode == 'feature_disabled' => 'This feature requires a paid plan',
-    403 when serverCode == 'email_not_verified' => 'Please verify your email',
-    413 => 'Text is too long',
-    429 when serverCode == 'quota_exceeded' => 'Daily quota exceeded',
-    429 => 'Too many requests — wait a moment',
-    503 => 'Service under maintenance',
-    _ => 'Translation failed',
-  };
-  return (message: message, code: isQuota ? 'quota_exceeded' : null);
 }
 
 Future<void> _sendResultToBubble({

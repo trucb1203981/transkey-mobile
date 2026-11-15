@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/api_errors.dart';
 import '../../../core/api/dio_client.dart';
@@ -12,6 +13,7 @@ import '../../settings/providers/app_settings_provider.dart';
 import '../../upgrade/providers/usage_provider.dart';
 import '../models/translate_models.dart';
 import '../services/bubble_translate_cache.dart';
+import '../services/text_request.dart';
 
 class TranslateState {
   const TranslateState({
@@ -78,30 +80,10 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
   // write to state. Drop responses from earlier (now-stale) requests so a
   // fast-then-slow translate sequence can't overwrite the newer result.
   int _requestSeq = 0;
-
-  // Cache key must include every input that changes the server response —
-  // otherwise toggling tone / romanization and re-translating returns the
-  // previous result. The body Map is passed in (already built per-mode) so
-  // we don't have to keep this in sync with prompt-building logic.
-  String _cacheKey(
-    String text,
-    String targetLang,
-    String sourceLang,
-    TranslateMode mode,
-    Map<String, dynamic> body,
-  ) =>
-      BubbleTranslateCache.keyFor(
-        text: text,
-        mode: mode.value,
-        targetLang: targetLang,
-        // Normalize to 'auto' so the key matches the bubble/keyboard path,
-        // which always reads 'tk_source_lang' (defaulting to 'auto').
-        sourceLang: sourceLang.isEmpty ? 'auto' : sourceLang,
-        tone: body['toneOverride'] as String? ?? '',
-        romanization: body['withRomanization'] == true,
-        suggestReplies: body['suggestReplies'] == true,
-        replyToOriginal: body['replyToOriginal'] as String?,
-      );
+  // The in-flight HTTP call. A superseded request is cancelled, not merely
+  // ignored: otherwise a double tap or a quick language change leaves several
+  // billed calls running to completion for results nobody will see.
+  CancelToken? _inFlight;
 
   // The shared cache stores the bubble/keyboard value shape (parallel
   // suggestion arrays). Convert in both directions so the in-app home flow
@@ -148,8 +130,22 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
     );
   }
 
-  Future<AppSettings> _settings() async {
-    return ref.read(appSettingsProvider.future);
+  // Body, endpoint and cache key come from the ONE builder every surface
+  // uses (bubble + keyboard in main.dart too), so the same action sends the
+  // same request and the shared cache hits across surfaces.
+  Future<TextRequest> _request(
+    String text,
+    TranslateMode mode, {
+    String targetLang = '',
+    String? sourceLang,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    return buildTextRequest(
+      text: text,
+      mode: mode.value,
+      targetLang: targetLang,
+      prefs: TextRequestPrefs.fromPrefs(prefs, sourceLang: sourceLang),
+    );
   }
 
   Future<void> translate({
@@ -158,39 +154,14 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
     String? sourceLang,
     bool isReply = false,
   }) async {
-    final s = await _settings();
-    final src = sourceLang ?? 'auto';
-    final tone = isReply
-        ? (s.replyToneOverride.isNotEmpty ? s.replyToneOverride : s.toneOverride)
-        : s.toneOverride;
-    final effectiveTarget =
-        isReply && s.replyLang.isNotEmpty ? s.replyLang : targetLang;
-
+    // Reply resolves its own source / target / tone (reply prefs) inside
+    // the builder; [sourceLang] is the reading pair's source.
+    final mode = isReply ? TranslateMode.reply : TranslateMode.translate;
     await _execute(
       text: text,
-      targetLang: effectiveTarget,
-      sourceLang: src,
-      mode: isReply ? TranslateMode.reply : TranslateMode.translate,
-      body: {
-        'text': text,
-        'targetLang': effectiveTarget,
-        if (isReply) 'isReply': true,
-        if (src != 'auto') 'sourceLang': src,
-        if (s.romanization) 'withRomanization': true,
-        if (tone.isNotEmpty) 'toneOverride': tone,
-        // Backend DTO uses `suggestReplies` (see translate-web TranslateDto);
-        // any other key — `withSuggestions`, `suggestions` — is silently
-        // dropped by class-validator and the user never gets quick replies.
-        // Only meaningful in plain translate mode: Reply mode already
-        // generates a single targeted reply, so a second "suggest more
-        // replies" pass would be redundant + cost extra tokens.
-        if (!isReply && s.replySuggestions) 'suggestReplies': true,
-        // Ask for a scam warning on a RECEIVED message (plain translate).
-        // Reply mode translates the user's OWN outgoing draft, so it's off
-        // there. The server gates it on the plan's scam_detection flag +
-        // only fires for conversational messages.
-        if (!isReply) 'scamCheck': true,
-      },
+      mode: mode,
+      request: await _request(text, mode,
+          targetLang: targetLang, sourceLang: sourceLang),
     );
   }
 
@@ -199,21 +170,11 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
     required String targetLang,
     String? sourceLang,
   }) async {
-    final s = await _settings();
-    final src = sourceLang ?? 'auto';
     await _execute(
       text: text,
-      targetLang: targetLang,
-      sourceLang: src,
       mode: TranslateMode.summarize,
-      body: {
-        'text': text,
-        'targetLang': targetLang,
-        if (src != 'auto') 'sourceLang': src,
-        if (s.romanization) 'withRomanization': true,
-        if (s.toneOverride.isNotEmpty) 'toneOverride': s.toneOverride,
-      },
-      endpoint: '/summarize',
+      request: await _request(text, TranslateMode.summarize,
+          targetLang: targetLang, sourceLang: sourceLang),
     );
   }
 
@@ -222,53 +183,45 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
     required String targetLang,
     String? sourceLang,
   }) async {
-    final s = await _settings();
-    final src = sourceLang ?? 'auto';
     await _execute(
       text: text,
-      targetLang: targetLang,
-      sourceLang: src,
       mode: TranslateMode.explain,
-      body: {
-        'text': text,
-        'targetLang': targetLang,
-        if (src != 'auto') 'sourceLang': src,
-        if (s.romanization) 'withRomanization': true,
-      },
-      endpoint: '/explain',
+      request: await _request(text, TranslateMode.explain,
+          targetLang: targetLang, sourceLang: sourceLang),
     );
   }
 
   Future<void> refine({required String text}) async {
-    final s = await _settings();
     await _execute(
       text: text,
-      targetLang: '',
       mode: TranslateMode.refine,
-      body: {
-        'text': text,
-        if (s.toneOverride.isNotEmpty) 'toneOverride': s.toneOverride,
-      },
-      endpoint: '/refine',
+      request: await _request(text, TranslateMode.refine),
     );
   }
 
   Future<void> _execute({
     required String text,
-    required String targetLang,
     required TranslateMode mode,
-    required Map<String, dynamic> body,
-    String sourceLang = '',
-    String endpoint = '/translate',
+    required TextRequest request,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
+    final targetLang = request.targetLang;
+    final sourceLang = request.sourceLang;
+    final endpoint = request.endpoint;
+    final body = request.body;
 
     final reqId = ++_requestSeq;
+    _inFlight?.cancel();
+    final cancelToken = _inFlight = CancelToken();
     final currentState = state.valueOrNull ?? const TranslateState();
     state = AsyncData(currentState.copyWith(
       isLoading: true,
       clearError: true,
+      // The previous card belongs to another text or action: showing it under
+      // the spinner invites copying the wrong translation.
+      clearResult:
+          currentState.sourceText != trimmed || currentState.mode != mode,
       mode: mode,
       sourceText: trimmed,
       clearHistoryId: true,
@@ -276,31 +229,30 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
 
     // Check cache — still save to history so duplicate translations don't
     // silently disappear from the list.
-    final key = _cacheKey(trimmed, targetLang, sourceLang, mode, body);
+    final key = request.cacheKey;
     final cachedMap = await _cache.get(key);
     if (reqId != _requestSeq) return;
     if (cachedMap != null) {
       final cached = _resultFromCacheMap(cachedMap);
-      // Guard history write with stale check too — otherwise rapid
-      // translate-clear-translate sequences create phantom history entries
-      // for results the user never actually saw.
-      final historyId = reqId == _requestSeq
-          ? await _maybeSaveHistory(
-              trimmed: trimmed,
-              result: cached,
-              sourceLang: sourceLang,
-              targetLang: targetLang,
-              mode: mode,
-            )
-          : null;
-      if (reqId != _requestSeq) return;
+      // Show the result first; the history write (load + re-encode of the
+      // whole list) must not sit between the user and the answer.
       state = AsyncData((state.valueOrNull ?? currentState).copyWith(
         isLoading: false,
         result: cached,
         mode: mode,
         sourceText: trimmed,
-        lastHistoryId: historyId,
       ));
+      final historyId = await _maybeSaveHistory(
+        trimmed: trimmed,
+        result: cached,
+        sourceLang: sourceLang,
+        targetLang: targetLang,
+        mode: mode,
+      );
+      if (reqId == _requestSeq && historyId != null) {
+        state = AsyncData((state.valueOrNull ?? currentState)
+            .copyWith(lastHistoryId: historyId));
+      }
       ref.read(trackingServiceProvider).event('translate_text', properties: {
         'mode':        mode.value,
         'source_lang': sourceLang.isEmpty ? 'auto' : sourceLang,
@@ -314,11 +266,20 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
 
     try {
       final api = ref.read(apiClientProvider);
-      final response = await api.dio.post(endpoint, data: body);
+      final response =
+          await api.dio.post(endpoint, data: body, cancelToken: cancelToken);
       if (reqId != _requestSeq) return;
       final result = TranslateResult.fromMap(
         response.data as Map<String, dynamic>,
       );
+      // An empty output is a failed request (same as the bubble path), never
+      // an empty result card; it is not cached either.
+      if (result.translation.trim().isEmpty) {
+        throw const ApiException(
+          code: ApiErrorCode.unknown,
+          message: 'Empty response from server',
+        );
+      }
 
       // Write through to the shared persistent cache (best-effort) so the
       // bubble and keyboard get the same instant + free hit next time.
@@ -327,22 +288,28 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
       // Re-check before crossing another await — translate-then-clear
       // shouldn't leave a history entry behind.
       if (reqId != _requestSeq) return;
-      final historyId = await _maybeSaveHistory(
-        trimmed: trimmed,
-        result: result,
-        sourceLang: sourceLang,
-        targetLang: targetLang,
-        mode: mode,
-      );
-      if (reqId != _requestSeq) return;
 
+      // Result first, history after (see the cache-hit branch).
       state = AsyncData((state.valueOrNull ?? currentState).copyWith(
         isLoading: false,
         result: result,
         mode: mode,
         sourceText: trimmed,
-        lastHistoryId: historyId,
       ));
+      unawaited(_maybeSaveHistory(
+        trimmed: trimmed,
+        result: result,
+        sourceLang: sourceLang,
+        targetLang: targetLang,
+        mode: mode,
+      ).then((historyId) {
+        if (reqId == _requestSeq && historyId != null) {
+          state = AsyncData((state.valueOrNull ?? currentState)
+              .copyWith(lastHistoryId: historyId));
+        }
+      }).catchError((Object e) {
+        debugPrint('[Translate] history save failed: $e');
+      }));
 
       ref.read(trackingServiceProvider).event('translate_text', properties: {
         'mode':        mode.value,
@@ -378,6 +345,8 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
       }
       state = AsyncData((state.valueOrNull ?? currentState).copyWith(
         isLoading: false,
+        // Never leave an older translation under the error banner.
+        clearResult: true,
         error: message,
         errorCode: code,
         mode: mode,
@@ -457,3 +426,12 @@ final translateProvider =
     AsyncNotifierProvider<TranslateNotifier, TranslateState>(
   TranslateNotifier.new,
 );
+
+/// After the user changes the source OR target language: the mode to run
+/// again on the same text (a result is on screen, so they clearly want it
+/// redone for the new pair), or null when there is nothing to redo. Both
+/// language pickers use this so they behave the same.
+TranslateMode? modeToRerunAfterLangChange(TranslateState? state, String text) {
+  if (state?.result == null || text.trim().isEmpty) return null;
+  return state!.mode;
+}

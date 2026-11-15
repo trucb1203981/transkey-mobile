@@ -418,9 +418,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           isReply: true,
         );
       case TranslateMode.summarize:
-        notifier.summarize(text: text, targetLang: targetLang);
+        notifier.summarize(
+            text: text, targetLang: targetLang, sourceLang: sourceLang);
       case TranslateMode.explain:
-        notifier.explain(text: text, targetLang: targetLang);
+        notifier.explain(
+            text: text, targetLang: targetLang, sourceLang: sourceLang);
       case TranslateMode.refine:
         notifier.refine(text: text);
     }

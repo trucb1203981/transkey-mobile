@@ -9,6 +9,23 @@ String? parseDetectedLanguage(Map<dynamic, dynamic> map) {
   return null;
 }
 
+/// The text output of any text endpoint (/translate, /refine, /summarize,
+/// /explain), whichever key the server used. Empty when none is present.
+String extractTextOutput(Map<dynamic, dynamic> map) {
+  for (final key in [
+    'translation',
+    'result',
+    'summary',
+    'explanation',
+    'refined',
+    'text',
+  ]) {
+    final value = map[key];
+    if (value is String && value.isNotEmpty) return value;
+  }
+  return '';
+}
+
 class SuggestionEntry {
   const SuggestionEntry({required this.source, required this.target});
 
