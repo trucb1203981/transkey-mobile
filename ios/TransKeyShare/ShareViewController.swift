@@ -572,6 +572,7 @@ class ShareViewController: UIViewController {
     /// them), plus vi-VT so Vietnamese diacritics survive language correction.
     private static func visionLangs(for source: String) -> [String] {
         switch source {
+        case "zh-TW": return ["zh-Hant", "zh-Hans", "en-US"]
         case "zh": return ["zh-Hans", "zh-Hant", "en-US"]
         case "ja": return ["ja-JP", "en-US"]
         case "ko": return ["ko-KR", "en-US"]

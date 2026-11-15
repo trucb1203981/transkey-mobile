@@ -4699,7 +4699,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
   String _langDisplay(String code) {
     const names = {
       'en': 'English', 'vi': 'Tiếng Việt', 'ja': '日本語',
-      'zh': '中文', 'ko': '한국어', 'fr': 'Français',
+      'zh': '简体中文', 'zh-TW': '繁體中文', 'ko': '한국어', 'fr': 'Français',
       'de': 'Deutsch', 'es': 'Español', 'pt': 'Português',
       'ru': 'Русский', 'ar': 'العربية', 'it': 'Italiano',
       'id': 'Bahasa', 'th': 'ไทย',

@@ -1188,6 +1188,8 @@ class CameraService {
   /// drops any code this OS version doesn't support.
   List<String>? _visionLangsForHint(String? hint) {
     switch (hint) {
+      case 'zh-TW':
+        return const ['zh-Hant', 'zh-Hans', 'en-US'];
       case 'zh':
         return const ['zh-Hans', 'zh-Hant', 'en-US'];
       case 'ja':

@@ -29,6 +29,7 @@ String? bcp47ForLang(String code) {
 const Map<String, String> _explicitMap = {
   // East Asian
   'zh': 'zh_CN',  // zh_TW also valid but CN has wider ASR support
+  'zh-TW': 'zh_TW',
   'ja': 'ja_JP',
   'ko': 'ko_KR',
   // Southeast Asian
