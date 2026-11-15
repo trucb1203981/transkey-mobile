@@ -893,6 +893,10 @@ internal fun BubbleService.showResultPanel(
                             }
                         }, 240)
                         Toast.makeText(service, localized(R.string.bubble_panel_copied), Toast.LENGTH_SHORT).show()
+                        // The next step is always "paste it into the chat":
+                        // get out of the way once the flash has registered,
+                        // as the main Copy button already does.
+                        handler.postDelayed({ hideResultPanel() }, 320)
                     }
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
