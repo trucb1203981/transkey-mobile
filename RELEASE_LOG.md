@@ -21,9 +21,36 @@ same as being live.
 
 ---
 
+## 2.9.0+35 - 2026-11-15
+
+- **Play:** not submitted (status at commit time; corrected in a follow-up commit once the upload is confirmed).
+- **App Store:** not submitted. No IPA was built for this version; this release is Android only.
+- **Commits:** `8751053..` the `chore: bump version to 2.9.0+35` commit (443f777 cache expiry; 7a8fcbe one request builder; 6a8726f iOS token handoff; 4e85476 language swap; 2746e3b reply suggestion into input; aad1650 localized bubble and keyboard errors; 1851901 keyboard drafts to the reply language; 2240810 close result panel after copy; 3a4c255, b99f6e9 iOS keyboard and share fixes; f5e26b4, b44c3ed, c33a630 Traditional Chinese pinyin keyboard; f54714c, 535f046 Traditional Chinese as a separate language, OCR and voice; 011a07c quick entry points; 2aadf1c device-language defaults; 4d9b701, 736374b setup offers the widget and tile; 5a4f45d, bc5a418, 2bf8933 docs only)
+- **Built from a clean git worktree of the bump commit**, so the uncommitted work in the main tree (TKVI trace logs in TransKeyIME.kt, iOS keyboard undo follow-ups) is NOT in the artifact.
+
+Shipped in this version:
+- Android: translate copied text from a Quick Settings tile, a home-screen widget and app-icon shortcuts; the setup screen offers to add the widget and the tile
+- First run: the target language and the bubble UI default to the device language (existing installs keep their choice)
+- Traditional Chinese as its own language: language list, pinyin keyboard mode, camera OCR, voice input (both platforms in code; iOS not shipped in this version)
+- Fixes: tapped reply suggestion goes into the input, keyboard drafts go to the reply language, bubble and keyboard errors in the user's language, language swap with an auto source, shared translation cache expiry
+
+⚠ **iOS has not received any of this.** The App Store is still on 2.8.0, so the next App Store notes must cover Traditional Chinese, the reply and language fixes and the iOS keyboard and share fixes. The quick entry points are Android only.
+- **The next Play release must NOT repeat:** one-tap translate from Quick Settings / widget / app icon, starting in the phone's language, Traditional Chinese, or the reply suggestion reliability item, once this version is live.
+
+en-US notes - Play (the other 8 locales mirror these bullets):
+```
+• Translate copied text in one tap from Quick Settings, a home screen widget, or by holding the app icon
+• TransKey now starts in your phone's language and translates into it by default
+• Traditional Chinese is now its own language: type it, scan it with the camera, or speak it
+• Reply suggestions on the keyboard are more reliable, and messages appear in your language
+• Smoother performance and bug fixes
+```
+
+---
+
 ## 2.8.0+34 - 2026-11-01
 
-- **Play:** in review. Production release `34 (2.8.0)` (full rollout, 9/9 locales of notes) sent for review 2026-11-01 ~00:27 via Play Console; Managed publishing is ON, so after approval it waits in "Changes ready to publish" until the owner presses Publish. AAB `2.8.0(34)` built 2026-11-01 00:12 (93.5MB, sha256 d3ec68ab10bf4ebb...), signed with the upload key (CN=truc.nguyen), versionName 2.8.0 verified inside the bundle manifest. Copy at ~/Desktop/TransKey-2.8.0/TransKey-2.8.0-34.aab.
+- **Play:** live. Confirmed 2026-11-15 in Play Console (Production shows "Available on Google Play", full rollout, last updated 2026-11-01). Production release `34 (2.8.0)` (full rollout, 9/9 locales of notes) sent for review 2026-11-01 ~00:27 via Play Console; Managed publishing is ON, so after approval it waits in "Changes ready to publish" until the owner presses Publish. AAB `2.8.0(34)` built 2026-11-01 00:12 (93.5MB, sha256 d3ec68ab10bf4ebb...), signed with the upload key (CN=truc.nguyen), versionName 2.8.0 verified inside the bundle manifest. Copy at ~/Desktop/TransKey-2.8.0/TransKey-2.8.0-34.aab.
 - **App Store:** in review. Submitted 2026-11-01 00:37 (App Store Connect shows "2.8.0 Waiting for Review", build 34 attached, What's New in all 13 localized locales). First "Add for Review" was refused until the new age rating questions were answered: only the two blank ones were filled (Social Media = No, Social Media Disabled for Users Under 13 = No; TransKey has no feed or social features), every earlier answer kept as the owner left it (Advertising = Yes, the rest No/None); calculated rating stays 4+. IPA `2.8.0(34)` exported 2026-11-01 00:17 (69.6MB, sha256 230b4c81042d5058...), signed `Apple Distribution: Nguyen Trung Truc (W3F8J2QC69)`, arm64-only, Runner and both extensions 2.8.0(34).
 - **Commits:** `fbb2aca..` the `chore: bump version to 2.8.0+34` commit (dac7510, 2d806da iOS keyboard field-walk fixes; 775db95 Telex vowel swap fix; 586dbae Android VI strip like QuickType; 8b4b005 EN suggestions; b78ffe9 DE/FR/ES/IT/PT suggestions; 78fa40a misspelling filter + German ß; 9175678 iOS emoji key; 7944f4c, de8d70f floating glass tab bar; 87baa2b glass top bars; 989a3e0 transkey://setup deep link; 64bafe3 store-update banner)
 - **Built from a clean git worktree of the bump commit**, so the uncommitted work in the main tree (another session's language catalog, Chinese traditional dictionary, Pinyin and TransKeyIME changes with TKVI trace logs) is NOT in either artifact.
