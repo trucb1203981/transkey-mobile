@@ -141,7 +141,7 @@ List<Language> _parseLanguages(dynamic raw) {
       isLowResource: item['is_low_resource'] as bool? ?? false,
     ));
   }
-  return out;
+  return normalizeLanguageCatalog(out);
 }
 
 class FeaturesState {

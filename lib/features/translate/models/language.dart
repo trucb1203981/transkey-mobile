@@ -16,7 +16,7 @@ class Language {
 
 /// Embedded fallback list. Used when the dynamic catalog hasn't been
 /// fetched yet (first cold start before /features returns) or when the
-/// backend is unreachable. Kept small — 16 popular languages — so the
+/// backend is unreachable. Includes both Chinese scripts so the
 /// picker is usable instantly while the live catalog loads in the
 /// background.
 const kSupportedLanguages = <Language>[
@@ -24,7 +24,8 @@ const kSupportedLanguages = <Language>[
   Language(code: 'vi', nativeName: 'Tiếng Việt', name: 'Vietnamese'),
   Language(code: 'en', nativeName: 'English', name: 'English'),
   Language(code: 'ja', nativeName: '日本語', name: 'Japanese'),
-  Language(code: 'zh', nativeName: '中文', name: 'Chinese'),
+  Language(code: 'zh', nativeName: '简体中文', name: 'Chinese (Simplified)'),
+  Language(code: 'zh-TW', nativeName: '繁體中文', name: 'Chinese (Traditional)'),
   Language(code: 'ko', nativeName: '한국어', name: 'Korean'),
   Language(code: 'fr', nativeName: 'Français', name: 'French'),
   Language(code: 'es', nativeName: 'Español', name: 'Spanish'),
@@ -48,6 +49,29 @@ final Map<String, Language> _languageIndex = {
 
 const _fallbackLanguage = Language(code: 'en', nativeName: 'English', name: 'English');
 
+/// Keep script labels explicit even when an older server uses "Chinese".
+/// Only group entries that are present; never re-enable an omitted language.
+List<Language> normalizeLanguageCatalog(Iterable<Language> languages) {
+  final result = languages.map((language) {
+    final simplified = language.code == 'zh';
+    if (!simplified && language.code != 'zh-TW') return language;
+    return Language(
+      code: language.code,
+      nativeName: simplified ? '简体中文' : '繁體中文',
+      name: simplified ? 'Chinese (Simplified)' : 'Chinese (Traditional)',
+      isLowResource: language.isLowResource,
+    );
+  }).toList();
+  final simplified = result.indexWhere((language) => language.code == 'zh');
+  final traditional = result.indexWhere((language) => language.code == 'zh-TW');
+  if (simplified >= 0 && traditional >= 0) {
+    final entry = result.removeAt(traditional);
+    result.insert(
+        result.indexWhere((language) => language.code == 'zh') + 1, entry);
+  }
+  return result;
+}
+
 /// Replace the dynamic catalog with `langs`. Called by features_provider
 /// after a successful /features fetch. Rebuilds the lookup index so any
 /// `languageByCode(...)` call (used across home/settings/result screens)
@@ -55,9 +79,10 @@ const _fallbackLanguage = Language(code: 'en', nativeName: 'English', name: 'Eng
 /// embedded list are preserved if the dynamic catalog omits them — keeps
 /// existing user prefs (e.g. saved targetLang='th') resolving to a label.
 void setDynamicLanguageCatalog(List<Language> langs) {
-  _dynamicCatalog = List<Language>.unmodifiable(langs);
+  _dynamicCatalog =
+      List<Language>.unmodifiable(normalizeLanguageCatalog(langs));
   _languageIndex.clear();
-  for (final l in langs) {
+  for (final l in _dynamicCatalog) {
     _languageIndex[l.code] = l;
   }
   for (final l in kSupportedLanguages) {
