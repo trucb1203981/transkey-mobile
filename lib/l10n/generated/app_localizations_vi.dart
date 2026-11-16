@@ -18,7 +18,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get explain => 'Giải thích';
 
   @override
-  String get refine => 'Cải thiện';
+  String get refine => 'Trau chuốt';
 
   @override
   String get reply => 'Phản hồi';
@@ -217,7 +217,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tabExplain => 'Giải thích';
 
   @override
-  String get tabRefine => 'Cải thiện';
+  String get tabRefine => 'Trau chuốt';
 
   @override
   String get keyboardSetup => 'Cài đặt bàn phím';

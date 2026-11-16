@@ -72,7 +72,7 @@
     <string name="bubble_mode_reply">Trả lời</string>
     <string name="bubble_mode_summarize">Tóm tắt</string>
     <string name="bubble_mode_explain">Giải thích</string>
-    <string name="bubble_mode_refine">Cải thiện</string>
+    <string name="bubble_mode_refine">Trau chuốt</string>
 
     <string name="bubble_settings">Cài đặt</string>
     <string name="bubble_translate_tone">Tone dịch</string>
@@ -94,7 +94,7 @@
     <string name="process_text_reply">TransKey: Trả lời</string>
     <string name="process_text_summarize">TransKey: Tóm tắt</string>
     <string name="process_text_explain">TransKey: Giải thích</string>
-    <string name="process_text_refine">TransKey: Cải thiện</string>
+    <string name="process_text_refine">TransKey: Trau chuốt</string>
     <string name="bubble_camera">Camera</string>
     <string name="lens_progress_translating">Đang dịch %1$d/%2$d…</string>
     <string name="lens_source_mismatch">Có vẻ là %1$s — chạm để dịch lại</string>
