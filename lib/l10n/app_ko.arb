@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Mobile 플랜은 데스크톱에서 사용할 수 없습니다",
   "errorTextTooLong": "텍스트가 너무 깁니다 (최대 5000자)",
   "errorQuotaExceeded": "오늘 할당량에 도달했습니다 — 내일 다시 시도하거나 업그레이드하세요",
+  "errDailyLimitReply": "오늘의 무료 답장 {n}회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "오늘의 무료 문장 다듬기 {n}회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "오늘의 무료 요약 {n}회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "오늘의 무료 설명 {n}회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "요청이 너무 많습니다 — 잠시만 기다리세요",
   "errorMaintenance": "서비스가 점검 중입니다",
   "errorNetwork": "인터넷 연결이 없습니다",

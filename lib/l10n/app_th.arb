@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "แผน Mobile ใช้งานบนเดสก์ท็อปไม่ได้",
   "errorTextTooLong": "ข้อความยาวเกินไป (สูงสุด 5000 ตัวอักษร)",
   "errorQuotaExceeded": "ถึงโควต้ารายวันแล้ว — ลองใหม่พรุ่งนี้หรืออัปเกรด",
+  "errDailyLimitReply": "คุณใช้การตอบกลับฟรีของวันนี้ครบ {n} ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "คุณใช้การเกลาข้อความฟรีของวันนี้ครบ {n} ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "คุณใช้การสรุปฟรีของวันนี้ครบ {n} ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "คุณใช้การอธิบายฟรีของวันนี้ครบ {n} ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "ส่งคำขอมากเกินไป — รอสักครู่",
   "errorMaintenance": "ระบบอยู่ระหว่างการบำรุงรักษา",
   "errorNetwork": "ไม่มีการเชื่อมต่ออินเทอร์เน็ต",

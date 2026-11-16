@@ -24,6 +24,10 @@
     <string name="surface_error_paid_plan">Questa funzione richiede un piano a pagamento</string>
     <string name="surface_error_text_too_long">Testo troppo lungo</string>
     <string name="surface_error_quota">Limite giornaliero raggiunto. Riprova domani o aggiorna</string>
+    <string name="surface_error_daily_limit_reply">Hai usato tutte le %1$d risposte gratuite di oggi. Torna domani o passa all\'uso illimitato.</string>
+    <string name="surface_error_daily_limit_refine">Hai usato tutte le %1$d riformulazioni gratuite di oggi. Torna domani o passa all\'uso illimitato.</string>
+    <string name="surface_error_daily_limit_summarize">Hai usato tutti i %1$d riassunti gratuiti di oggi. Torna domani o passa all\'uso illimitato.</string>
+    <string name="surface_error_daily_limit_explain">Hai usato tutte le %1$d spiegazioni gratuite di oggi. Torna domani o passa all\'uso illimitato.</string>
     <string name="surface_error_rate_limit">Troppe richieste. Attendi un momento</string>
     <string name="surface_error_maintenance">Il servizio è in manutenzione</string>
     <string name="surface_error_network">Nessuna connessione a Internet</string>

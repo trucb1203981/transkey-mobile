@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Le forfait Mobile ne peut pas être utilisé sur ordinateur",
   "errorTextTooLong": "Texte trop long (max. 5000 caractères)",
   "errorQuotaExceeded": "Quota quotidien atteint — réessayez demain ou passez à la version supérieure",
+  "errDailyLimitReply": "Vous avez utilisé vos {n} réponses gratuites du jour. Revenez demain ou passez à l'illimité.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Vous avez utilisé vos {n} reformulations gratuites du jour. Revenez demain ou passez à l'illimité.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Vous avez utilisé vos {n} résumés gratuits du jour. Revenez demain ou passez à l'illimité.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Vous avez utilisé vos {n} explications gratuites du jour. Revenez demain ou passez à l'illimité.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Trop de requêtes — patientez un instant",
   "errorMaintenance": "Service en maintenance",
   "errorNetwork": "Pas de connexion internet",

@@ -564,6 +564,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get errorQuotaExceeded => '오늘 할당량에 도달했습니다 — 내일 다시 시도하거나 업그레이드하세요';
 
   @override
+  String errDailyLimitReply(int n) {
+    return '오늘의 무료 답장 $n회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return '오늘의 무료 문장 다듬기 $n회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return '오늘의 무료 요약 $n회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return '오늘의 무료 설명 $n회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.';
+  }
+
+  @override
   String get errorRateLimit => '요청이 너무 많습니다 — 잠시만 기다리세요';
 
   @override

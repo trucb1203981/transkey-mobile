@@ -40,6 +40,13 @@ abstract final class SurfaceErrorCode {
         _ => 'Translation failed',
       };
 
+  /// The [ApiException] behind [error], or null for non-API errors.
+  static ApiException? apiExceptionOf(Object error) {
+    if (error is DioException) return ApiException.fromDio(error);
+    if (error is ApiException) return error;
+    return null;
+  }
+
   /// Code for any error thrown by a surface request.
   static String fromError(Object error) {
     if (error is TimeoutException) return timeout;
@@ -154,6 +161,8 @@ class SurfaceOutcome {
     this.result,
     this.errorCode,
     this.errorMessage,
+    this.limitFeature,
+    this.limitCount,
     this.fromCache = false,
     this.shared = false,
   });
@@ -162,12 +171,22 @@ class SurfaceOutcome {
       {bool fromCache = false, bool shared = false})
       : this._(result: result, fromCache: fromCache, shared: shared);
 
-  SurfaceOutcome.failure(String code)
-      : this._(errorCode: code, errorMessage: SurfaceErrorCode.messageFor(code));
+  SurfaceOutcome.failure(String code,
+      {DailyLimitFeature? limitFeature, int? limitCount})
+      : this._(
+          errorCode: code,
+          errorMessage: SurfaceErrorCode.messageFor(code),
+          limitFeature: limitFeature,
+          limitCount: limitCount,
+        );
 
   final SurfaceResult? result;
   final String? errorCode;
   final String? errorMessage;
+
+  /// Per-feature daily-limit data (quota_exceeded only); null = generic.
+  final DailyLimitFeature? limitFeature;
+  final int? limitCount;
 
   /// Served from the shared cache (no server call).
   final bool fromCache;
@@ -214,7 +233,12 @@ class SurfaceTranslator {
       final result = await call.timeout(timeout);
       return SurfaceOutcome.success(result, shared: existing != null);
     } catch (e) {
-      return SurfaceOutcome.failure(SurfaceErrorCode.fromError(e));
+      final api = SurfaceErrorCode.apiExceptionOf(e);
+      return SurfaceOutcome.failure(
+        SurfaceErrorCode.fromError(e),
+        limitFeature: api?.limitFeature,
+        limitCount: api?.limitCount,
+      );
     }
   }
 

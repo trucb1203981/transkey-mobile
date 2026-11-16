@@ -578,6 +578,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hết lượt dùng hôm nay — thử lại ngày mai hoặc nâng cấp';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'Bạn đã dùng hết $n lượt trả lời miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'Bạn đã dùng hết $n lượt trau chuốt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'Bạn đã dùng hết $n lượt tóm tắt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'Bạn đã dùng hết $n lượt giải thích miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.';
+  }
+
+  @override
   String get errorRateLimit => 'Quá nhiều yêu cầu — vui lòng đợi một chút';
 
   @override

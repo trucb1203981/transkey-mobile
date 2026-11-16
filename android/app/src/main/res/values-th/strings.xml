@@ -24,6 +24,10 @@
     <string name="surface_error_paid_plan">ฟีเจอร์นี้ต้องใช้แผนแบบเสียเงิน</string>
     <string name="surface_error_text_too_long">ข้อความยาวเกินไป</string>
     <string name="surface_error_quota">ถึงโควต้ารายวันแล้ว ลองใหม่พรุ่งนี้หรืออัปเกรด</string>
+    <string name="surface_error_daily_limit_reply">คุณใช้การตอบกลับฟรีของวันนี้ครบ %1$d ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด</string>
+    <string name="surface_error_daily_limit_refine">คุณใช้การเกลาข้อความฟรีของวันนี้ครบ %1$d ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด</string>
+    <string name="surface_error_daily_limit_summarize">คุณใช้การสรุปฟรีของวันนี้ครบ %1$d ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด</string>
+    <string name="surface_error_daily_limit_explain">คุณใช้การอธิบายฟรีของวันนี้ครบ %1$d ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด</string>
     <string name="surface_error_rate_limit">ส่งคำขอมากเกินไป รอสักครู่</string>
     <string name="surface_error_maintenance">ระบบอยู่ระหว่างการบำรุงรักษา</string>
     <string name="surface_error_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต</string>

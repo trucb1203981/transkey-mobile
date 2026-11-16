@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "لا يمكن استخدام خطة Mobile على سطح المكتب",
   "errorTextTooLong": "النص طويل جدًا (الحد الأقصى 5000 حرف)",
   "errorQuotaExceeded": "تم الوصول إلى الحد اليومي — أعد المحاولة غدًا أو قم بالترقية",
+  "errDailyLimitReply": "لقد استخدمت جميع الردود المجانية لهذا اليوم ({n}). عد غدًا أو قم بالترقية للاستخدام غير المحدود.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "لقد استخدمت جميع مرات تحسين الصياغة المجانية لهذا اليوم ({n}). عد غدًا أو قم بالترقية للاستخدام غير المحدود.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "لقد استخدمت جميع الملخصات المجانية لهذا اليوم ({n}). عد غدًا أو قم بالترقية للاستخدام غير المحدود.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "لقد استخدمت جميع الشروحات المجانية لهذا اليوم ({n}). عد غدًا أو قم بالترقية للاستخدام غير المحدود.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "طلبات كثيرة جدًا — انتظر لحظة",
   "errorMaintenance": "الخدمة قيد الصيانة",
   "errorNetwork": "لا يوجد اتصال بالإنترنت",

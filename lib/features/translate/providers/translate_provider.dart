@@ -21,6 +21,8 @@ class TranslateState {
     this.result,
     this.error,
     this.errorCode,
+    this.limitFeature,
+    this.limitCount,
     this.mode = TranslateMode.translate,
     this.sourceText = '',
     this.lastHistoryId,
@@ -33,6 +35,9 @@ class TranslateState {
   // specific affordance (e.g. paywall sheet on quota_exceeded) instead
   // of pattern-matching the human-facing error string.
   final ApiErrorCode? errorCode;
+  // Per-feature daily-limit data of a 429 (null for the generic quota case).
+  final DailyLimitFeature? limitFeature;
+  final int? limitCount;
   final TranslateMode mode;
   final String sourceText;
   // ID of the history entry that mirrors `result`. Lets HomeScreen wire the
@@ -44,6 +49,9 @@ class TranslateState {
     TranslateResult? result,
     String? error,
     ApiErrorCode? errorCode,
+    DailyLimitFeature? limitFeature,
+    int? limitCount,
+    bool replaceLimit = false,
     TranslateMode? mode,
     String? sourceText,
     String? lastHistoryId,
@@ -56,6 +64,14 @@ class TranslateState {
         result: clearResult ? null : (result ?? this.result),
         error: clearError ? null : (error ?? this.error),
         errorCode: clearError ? null : (errorCode ?? this.errorCode),
+        // replaceLimit: take the given values as-is (an error without limit
+        // data must not inherit the previous error's limit).
+        limitFeature: clearError
+            ? null
+            : (replaceLimit ? limitFeature : (limitFeature ?? this.limitFeature)),
+        limitCount: clearError
+            ? null
+            : (replaceLimit ? limitCount : (limitCount ?? this.limitCount)),
         mode: mode ?? this.mode,
         sourceText: sourceText ?? this.sourceText,
         lastHistoryId: clearHistoryId
@@ -331,13 +347,19 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
       // fall back to l.errorGeneric.
       final ApiErrorCode code;
       final String message;
+      DailyLimitFeature? limitFeature;
+      int? limitCount;
       if (e is DioException) {
         final api = ApiException.fromDio(e);
         message = api.message;
         code = api.code;
+        limitFeature = api.limitFeature;
+        limitCount = api.limitCount;
       } else if (e is ApiException) {
         message = e.message;
         code = e.code;
+        limitFeature = e.limitFeature;
+        limitCount = e.limitCount;
       } else {
         debugPrint('[Translate] Error: $e');
         message = e.toString();
@@ -349,6 +371,9 @@ class TranslateNotifier extends AsyncNotifier<TranslateState> {
         clearResult: true,
         error: message,
         errorCode: code,
+        limitFeature: limitFeature,
+        limitCount: limitCount,
+        replaceLimit: true,
         mode: mode,
         sourceText: trimmed,
       ));

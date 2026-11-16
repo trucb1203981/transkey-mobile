@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Mobile 套餐不能在桌面端使用",
   "errorTextTooLong": "文本过长(最多 5000 字符)",
   "errorQuotaExceeded": "今日额度已用完 — 明天再试或升级",
+  "errDailyLimitReply": "今天的 {n} 次免费回复已用完。请明天再来，或升级以无限使用。",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "今天的 {n} 次免费润色已用完。请明天再来，或升级以无限使用。",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "今天的 {n} 次免费摘要已用完。请明天再来，或升级以无限使用。",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "今天的 {n} 次免费解释已用完。请明天再来，或升级以无限使用。",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "请求过多 — 请稍候",
   "errorMaintenance": "服务正在维护中",
   "errorNetwork": "无网络连接",

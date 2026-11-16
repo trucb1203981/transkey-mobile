@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "El plan Mobile no se puede usar en escritorio",
   "errorTextTooLong": "Texto demasiado largo (máx. 5000 caracteres)",
   "errorQuotaExceeded": "Cuota diaria alcanzada — inténtalo mañana o mejora tu plan",
+  "errDailyLimitReply": "Has usado las {n} respuestas gratuitas de hoy. Vuelve mañana o mejora tu plan para un uso ilimitado.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Has usado las {n} mejoras de texto gratuitas de hoy. Vuelve mañana o mejora tu plan para un uso ilimitado.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Has usado los {n} resúmenes gratuitos de hoy. Vuelve mañana o mejora tu plan para un uso ilimitado.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Has usado las {n} explicaciones gratuitas de hoy. Vuelve mañana o mejora tu plan para un uso ilimitado.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Demasiadas solicitudes — espera un momento",
   "errorMaintenance": "Servicio en mantenimiento",
   "errorNetwork": "Sin conexión a internet",

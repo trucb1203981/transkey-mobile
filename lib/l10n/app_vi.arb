@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Gói Mobile không dùng được trên desktop",
   "errorTextTooLong": "Văn bản quá dài (tối đa 5000 ký tự)",
   "errorQuotaExceeded": "Hết lượt dùng hôm nay — thử lại ngày mai hoặc nâng cấp",
+  "errDailyLimitReply": "Bạn đã dùng hết {n} lượt trả lời miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Bạn đã dùng hết {n} lượt trau chuốt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Bạn đã dùng hết {n} lượt tóm tắt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Bạn đã dùng hết {n} lượt giải thích miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Quá nhiều yêu cầu — vui lòng đợi một chút",
   "errorMaintenance": "Dịch vụ đang bảo trì",
   "errorNetwork": "Không có kết nối internet",

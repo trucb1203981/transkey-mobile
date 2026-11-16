@@ -575,6 +575,26 @@ class AppLocalizationsTh extends AppLocalizations {
       'ถึงโควต้ารายวันแล้ว — ลองใหม่พรุ่งนี้หรืออัปเกรด';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'คุณใช้การตอบกลับฟรีของวันนี้ครบ $n ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'คุณใช้การเกลาข้อความฟรีของวันนี้ครบ $n ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'คุณใช้การสรุปฟรีของวันนี้ครบ $n ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'คุณใช้การอธิบายฟรีของวันนี้ครบ $n ครั้งแล้ว กลับมาใหม่พรุ่งนี้หรืออัปเกรดเพื่อใช้งานไม่จำกัด';
+  }
+
+  @override
   String get errorRateLimit => 'ส่งคำขอมากเกินไป — รอสักครู่';
 
   @override

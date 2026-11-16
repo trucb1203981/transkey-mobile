@@ -20,16 +20,44 @@ enum ApiErrorCode {
   unknown,
 }
 
+/// Features that have their own free-tier daily allowance. The wire name is
+/// the key native code (SurfaceErrors.kt) understands.
+enum DailyLimitFeature {
+  reply('reply'),
+  refine('refine'),
+  summarize('summarize'),
+  explain('explain');
+
+  const DailyLimitFeature(this.wireName);
+  final String wireName;
+
+  /// Maps the server `feature` value; null for anything unknown.
+  static DailyLimitFeature? fromServer(Object? feature) => switch (feature) {
+        'reply_translate' => reply,
+        'refine' => refine,
+        'summarize' => summarize,
+        'explain' => explain,
+        _ => null,
+      };
+}
+
 class ApiException implements Exception {
   const ApiException({
     required this.code,
     required this.message,
     this.statusCode,
+    this.limitFeature,
+    this.limitCount,
   });
 
   final ApiErrorCode code;
   final String message;
   final int? statusCode;
+
+  /// Set only for a 429 with reason `feature_daily_limit`, a known feature and
+  /// a usable limit. [code] stays [ApiErrorCode.quotaExceeded] either way.
+  final DailyLimitFeature? limitFeature;
+  final int? limitCount;
 
   /// Pull a plain string out of an error body's `message`. NestJS hand-thrown
   /// errors use a String; class-validator DTO failures use a List of strings.
@@ -159,9 +187,22 @@ class ApiException implements Exception {
         );
       case 429:
         if (serverCode == 'quota_exceeded') {
-          return const ApiException(
+          DailyLimitFeature? feature;
+          int? limit;
+          if (body is Map && body['reason'] == 'feature_daily_limit') {
+            feature = DailyLimitFeature.fromServer(body['feature']);
+            final rawLimit = body['limit'];
+            limit = rawLimit is num && rawLimit > 0 ? rawLimit.toInt() : null;
+            if (feature == null || limit == null) {
+              feature = null;
+              limit = null;
+            }
+          }
+          return ApiException(
             code: ApiErrorCode.quotaExceeded,
             message: 'Daily quota exceeded',
+            limitFeature: feature,
+            limitCount: limit,
           );
         }
         return const ApiException(
@@ -194,6 +235,27 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($code): $message';
+}
+
+/// Localized text for a daily-limit 429 that names the feature and the
+/// number; null when [feature] or [limit] is missing (caller falls back to
+/// the generic quota text).
+String? dailyLimitMessage(
+    AppLocalizations l, DailyLimitFeature? feature, int? limit) {
+  if (feature == null || limit == null) return null;
+  return switch (feature) {
+    DailyLimitFeature.reply => l.errDailyLimitReply(limit),
+    DailyLimitFeature.refine => l.errDailyLimitRefine(limit),
+    DailyLimitFeature.summarize => l.errDailyLimitSummarize(limit),
+    DailyLimitFeature.explain => l.errDailyLimitExplain(limit),
+  };
+}
+
+extension ApiExceptionL on ApiException {
+  /// The text to show for this error in the user's language: the per-feature
+  /// daily-limit message when available, else the generic one for [code].
+  String localize(AppLocalizations l) =>
+      dailyLimitMessage(l, limitFeature, limitCount) ?? code.localize(l);
 }
 
 /// Map an [ApiErrorCode] to its localized user-facing string. The

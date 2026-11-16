@@ -9,11 +9,25 @@ enum APIError: LocalizedError, Equatable {
     case featureDisabled
     case deviceLimit
     case quotaExceeded
+    /// The free daily allowance of ONE feature is used up (server 429 with
+    /// `reason: feature_daily_limit`). `feature` is the server flag name.
+    case featureDailyLimit(feature: String, limit: Int)
     case rateLimited
     case textTooLong
     case maintenance
     case networkError(String)
     case unknown(String)
+
+    /// The 429 `quota_exceeded` body decides between the whole-account quota
+    /// and one feature's allowance. Anything incomplete stays the plain quota
+    /// case, so a message never shows a missing number.
+    static func quotaError(from json: [String: Any]) -> APIError {
+        guard json["reason"] as? String == "feature_daily_limit",
+              let feature = json["feature"] as? String, !feature.isEmpty,
+              let limit = (json["limit"] as? NSNumber)?.intValue, limit > 0
+        else { return .quotaExceeded }
+        return .featureDailyLimit(feature: feature, limit: limit)
+    }
 
     var errorDescription: String? {
         switch self {
@@ -22,6 +36,8 @@ enum APIError: LocalizedError, Equatable {
         case .featureDisabled: return "This feature requires a paid plan."
         case .deviceLimit: return "Too many devices on free plan. Please upgrade."
         case .quotaExceeded: return "Daily quota exceeded. Try again tomorrow or upgrade."
+        case .featureDailyLimit(_, let limit):
+            return "Daily limit of \(limit) free uses reached. Try again tomorrow or upgrade."
         case .rateLimited: return "Too many requests. Please wait a moment."
         case .textTooLong: return "Text is too long."
         case .maintenance: return "Server is under maintenance. Please try again later."
@@ -38,18 +54,26 @@ extension APIError {
 
     var action: Action {
         switch self {
-        case .quotaExceeded: return .upgrade
+        case .quotaExceeded, .featureDailyLimit: return .upgrade
         case .notLoggedIn, .unauthorized: return .openApp
         default: return .none
         }
     }
 
-    /// Localization key per case. This file is shared with the share
-    /// extension, which cannot see the keyboard's `KB` table, so it keeps
-    /// returning English from `errorDescription` and the keyboard maps the
-    /// case to its own localized string through this key.
+    /// Localization key per case, looked up in the `KB` table that both
+    /// extensions share (ExtensionStrings.swift). `errorDescription` stays
+    /// English for logs; users read `localizedMessage`.
     var messageKey: String {
         switch self {
+        case .featureDailyLimit(let feature, _):
+            switch feature {
+            case "reply_translate": return "errDailyLimitReply"
+            case "refine": return "errDailyLimitRefine"
+            case "summarize": return "errDailyLimitSummarize"
+            case "explain": return "errDailyLimitExplain"
+            // A feature this build does not know: the plain quota text.
+            default: return "errQuota"
+            }
         case .notLoggedIn: return "errNotLoggedIn"
         case .unauthorized: return "errSessionExpired"
         case .featureDisabled: return "errFeatureDisabled"
@@ -376,7 +400,7 @@ class APIClient {
         if http.statusCode == 429 {
             if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 let code = json["code"] as? String ?? ""
-                if code == "quota_exceeded" { throw APIError.quotaExceeded }
+                if code == "quota_exceeded" { throw APIError.quotaError(from: json) }
             }
             throw APIError.rateLimited
         }

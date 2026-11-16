@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Тариф Mobile нельзя использовать на десктопе",
   "errorTextTooLong": "Текст слишком длинный (максимум 5000 символов)",
   "errorQuotaExceeded": "Дневной лимит исчерпан — попробуйте завтра или обновите тариф",
+  "errDailyLimitReply": "Вы использовали все бесплатные ответы на сегодня ({n}). Возвращайтесь завтра или перейдите на безлимит.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Вы использовали все бесплатные улучшения текста на сегодня ({n}). Возвращайтесь завтра или перейдите на безлимит.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Вы использовали все бесплатные пересказы на сегодня ({n}). Возвращайтесь завтра или перейдите на безлимит.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Вы использовали все бесплатные объяснения на сегодня ({n}). Возвращайтесь завтра или перейдите на безлимит.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Слишком много запросов — подождите немного",
   "errorMaintenance": "Сервис на техническом обслуживании",
   "errorNetwork": "Нет подключения к интернету",

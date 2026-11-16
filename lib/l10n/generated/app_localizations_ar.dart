@@ -579,6 +579,26 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم الوصول إلى الحد اليومي — أعد المحاولة غدًا أو قم بالترقية';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'لقد استخدمت جميع الردود المجانية لهذا اليوم ($n). عد غدًا أو قم بالترقية للاستخدام غير المحدود.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'لقد استخدمت جميع مرات تحسين الصياغة المجانية لهذا اليوم ($n). عد غدًا أو قم بالترقية للاستخدام غير المحدود.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'لقد استخدمت جميع الملخصات المجانية لهذا اليوم ($n). عد غدًا أو قم بالترقية للاستخدام غير المحدود.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'لقد استخدمت جميع الشروحات المجانية لهذا اليوم ($n). عد غدًا أو قم بالترقية للاستخدام غير المحدود.';
+  }
+
+  @override
   String get errorRateLimit => 'طلبات كثيرة جدًا — انتظر لحظة';
 
   @override

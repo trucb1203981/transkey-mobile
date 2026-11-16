@@ -2016,7 +2016,12 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             // while typing, so persist a tappable banner on the strip (clears on
             // the next keypress / field switch) that opens the upgrade screen.
             if (errorCode == "quota_exceeded") {
-                suggestionStrip?.setNotice(localized(R.string.ime_quota_reached))
+                // One feature's free daily allowance names the feature and
+                // the number; the whole-account quota keeps the short text.
+                val limitMsg = SurfaceErrors.takeLimitMessage(reqId) { res, n ->
+                    uiContext().getString(res, n)
+                }
+                suggestionStrip?.setNotice(limitMsg ?: localized(R.string.ime_quota_reached))
                 return
             }
             // Localized by Dart's stable errorCode; its English message is
@@ -2136,7 +2141,12 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         suggestionStrip?.setProcessing(false)
         if (!error.isNullOrEmpty() || translation.isNullOrEmpty()) {
             if (errorCode == "quota_exceeded") {
-                suggestionStrip?.setNotice(localized(R.string.ime_quota_reached))
+                // One feature's free daily allowance names the feature and
+                // the number; the whole-account quota keeps the short text.
+                val limitMsg = SurfaceErrors.takeLimitMessage(reqId) { res, n ->
+                    uiContext().getString(res, n)
+                }
+                suggestionStrip?.setNotice(limitMsg ?: localized(R.string.ime_quota_reached))
                 return
             }
             val msg = SurfaceErrors.message(errorCode, error) { localized(it) }

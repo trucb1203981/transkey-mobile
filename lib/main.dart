@@ -1019,6 +1019,8 @@ Future<void> _translateForBubble(
       await _sendResultToBubble(
           error: outcome.errorMessage,
           errorCode: outcome.errorCode,
+          limitFeature: outcome.limitFeature?.wireName,
+          limitCount: outcome.limitCount,
           requestId: requestId);
       return;
     }
@@ -1078,6 +1080,10 @@ Future<void> _sendResultToBubble({
   // pick a specific affordance (quota banner + tap-to-upgrade) instead of just
   // toasting the human-readable `error` string. Null for non-error results.
   String? errorCode,
+  // Per-feature daily-limit data (reply/refine/summarize/explain + the
+  // number) so native can name the feature; null = generic quota message.
+  String? limitFeature,
+  int? limitCount,
   required int requestId,
 }) async {
   try {
@@ -1092,6 +1098,8 @@ Future<void> _sendResultToBubble({
       'scamReason': scamReason,
       'error': error,
       'errorCode': errorCode,
+      'limitFeature': limitFeature,
+      'limitCount': limitCount,
       'requestId': requestId,
     });
   } catch (e) {

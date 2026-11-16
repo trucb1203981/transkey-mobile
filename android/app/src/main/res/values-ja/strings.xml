@@ -79,6 +79,10 @@
     <string name="surface_error_paid_plan">この機能は有料プランが必要です</string>
     <string name="surface_error_text_too_long">テキストが長すぎます</string>
     <string name="surface_error_quota">本日の上限に達しました。明日再度お試しいただくか、アップグレードしてください</string>
+    <string name="surface_error_daily_limit_reply">本日の無料の返信（%1$d回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。</string>
+    <string name="surface_error_daily_limit_refine">本日の無料の文章の磨き上げ（%1$d回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。</string>
+    <string name="surface_error_daily_limit_summarize">本日の無料の要約（%1$d回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。</string>
+    <string name="surface_error_daily_limit_explain">本日の無料の解説（%1$d回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。</string>
     <string name="surface_error_rate_limit">リクエストが多すぎます。少し待ってください</string>
     <string name="surface_error_maintenance">サービスはメンテナンス中です</string>
     <string name="surface_error_network">インターネットに接続されていません</string>

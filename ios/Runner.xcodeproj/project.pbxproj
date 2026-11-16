@@ -21,6 +21,7 @@
 		AA10000000000000000000C2 /* AppGroupPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000B2 /* AppGroupPlugin.swift */; };
 		AA10000000000000000000C3 /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000B1 /* AppGroupStore.swift */; };
 		AA10000000000000000000C4 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000B3 /* APIClient.swift */; };
+		AA10000000000000000000C6 /* ExtensionStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000B5 /* ExtensionStrings.swift */; };
 		AA10000000000000000000C5 /* AppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000B1 /* AppGroupStore.swift */; };
 		AA10000000000000000000D1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000D2 /* PrivacyInfo.xcprivacy */; };
 		DC21A1842FDC24D200586D1F /* TransKeyShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DC21A17A2FDC24D200586D1F /* TransKeyShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -103,6 +104,7 @@
 		AA10000000000000000000B1 /* AppGroupStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppGroupStore.swift; sourceTree = "<group>"; };
 		AA10000000000000000000B2 /* AppGroupPlugin.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppGroupPlugin.swift; sourceTree = "<group>"; };
 		AA10000000000000000000B3 /* APIClient.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = APIClient.swift; path = ../TransKeyShare/APIClient.swift; sourceTree = "<group>"; };
+		AA10000000000000000000B5 /* ExtensionStrings.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = ExtensionStrings.swift; path = ../TransKeyShare/ExtensionStrings.swift; sourceTree = "<group>"; };
 		AA10000000000000000000D2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CBDC7FC19D89274950726052 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		DC21A17A2FDC24D200586D1F /* TransKeyShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TransKeyShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -263,6 +265,7 @@
 				AA10000000000000000000D2 /* PrivacyInfo.xcprivacy */,
 				AA10000000000000000000B2 /* AppGroupPlugin.swift */,
 				AA10000000000000000000B3 /* APIClient.swift */,
+				AA10000000000000000000B5 /* ExtensionStrings.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -602,6 +605,7 @@
 			files = (
 				AA10000000000000000000C3 /* AppGroupStore.swift in Sources */,
 				AA10000000000000000000C4 /* APIClient.swift in Sources */,
+				AA10000000000000000000C6 /* ExtensionStrings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

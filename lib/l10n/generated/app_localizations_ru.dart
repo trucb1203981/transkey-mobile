@@ -579,6 +579,26 @@ class AppLocalizationsRu extends AppLocalizations {
       'Дневной лимит исчерпан — попробуйте завтра или обновите тариф';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'Вы использовали все бесплатные ответы на сегодня ($n). Возвращайтесь завтра или перейдите на безлимит.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'Вы использовали все бесплатные улучшения текста на сегодня ($n). Возвращайтесь завтра или перейдите на безлимит.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'Вы использовали все бесплатные пересказы на сегодня ($n). Возвращайтесь завтра или перейдите на безлимит.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'Вы использовали все бесплатные объяснения на сегодня ($n). Возвращайтесь завтра или перейдите на безлимит.';
+  }
+
+  @override
   String get errorRateLimit => 'Слишком много запросов — подождите немного';
 
   @override

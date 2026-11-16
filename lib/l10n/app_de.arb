@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Mobile-Plan kann nicht auf dem Desktop verwendet werden",
   "errorTextTooLong": "Text zu lang (max. 5000 Zeichen)",
   "errorQuotaExceeded": "Tageslimit erreicht — morgen erneut versuchen oder upgraden",
+  "errDailyLimitReply": "Du hast heute alle {n} kostenlosen Antworten verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Du hast heute alle {n} kostenlosen Verbesserungen verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Du hast heute alle {n} kostenlosen Zusammenfassungen verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Du hast heute alle {n} kostenlosen Erklärungen verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Zu viele Anfragen — kurz warten",
   "errorMaintenance": "Dienst wird gewartet",
   "errorNetwork": "Keine Internetverbindung",

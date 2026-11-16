@@ -212,6 +212,8 @@ class MainActivity : FlutterActivity() {
                         val detectedLang = args?.get("detectedLang") as? String
                         val error = args?.get("error") as? String
                         val errorCode = args?.get("errorCode") as? String
+                        val limitFeature = args?.get("limitFeature") as? String
+                        val limitCount = (args?.get("limitCount") as? Number)?.toInt()
                         val reqId = (args?.get("requestId") as? Number)?.toLong() ?: -1L
                         val sources = (args?.get("suggestionSources") as? List<*>)
                             ?.map { (it as? String).orEmpty() }
@@ -226,7 +228,7 @@ class MainActivity : FlutterActivity() {
                         )
                         // Keyboard-originated request routes back to the IME;
                         // otherwise forward to BubbleService/the overlay.
-                        if (!TransKeyApp.dispatchImeResult(reqId, translation, error, errorCode, scam)) {
+                        if (!TransKeyApp.dispatchImeResult(reqId, translation, error, errorCode, scam, limitFeature, limitCount)) {
                             val i = Intent(this, BubbleService::class.java).apply {
                                 action = BubbleService.ACTION_SHOW_RESULT
                                 putExtra(BubbleService.EXTRA_TRANSLATION, translation)
@@ -239,6 +241,8 @@ class MainActivity : FlutterActivity() {
                                 putExtra(BubbleService.EXTRA_SCAM_REASON, scam?.reason)
                                 putExtra(BubbleService.EXTRA_ERROR, error)
                                 putExtra(BubbleService.EXTRA_ERROR_CODE, errorCode)
+                                putExtra(BubbleService.EXTRA_LIMIT_FEATURE, limitFeature)
+                                putExtra(BubbleService.EXTRA_LIMIT_COUNT, limitCount ?: -1)
                                 putExtra(BubbleService.EXTRA_REQUEST_ID, reqId)
                             }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

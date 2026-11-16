@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Mobile plan cannot be used on desktop",
   "errorTextTooLong": "Text too long (max 5000 characters)",
   "errorQuotaExceeded": "Daily quota reached — try again tomorrow or upgrade",
+  "errDailyLimitReply": "You have used all {n} free replies for today. Come back tomorrow or upgrade for unlimited use.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "You have used all {n} free refines for today. Come back tomorrow or upgrade for unlimited use.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "You have used all {n} free summaries for today. Come back tomorrow or upgrade for unlimited use.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "You have used all {n} free explanations for today. Come back tomorrow or upgrade for unlimited use.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Too many requests — wait a moment",
   "errorMaintenance": "Service is under maintenance",
   "errorNetwork": "No internet connection",

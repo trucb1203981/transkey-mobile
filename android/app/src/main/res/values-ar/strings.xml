@@ -24,6 +24,10 @@
     <string name="surface_error_paid_plan">تتطلب هذه الميزة خطة مدفوعة</string>
     <string name="surface_error_text_too_long">النص طويل جدًا</string>
     <string name="surface_error_quota">تم الوصول إلى الحد اليومي. أعد المحاولة غدًا أو قم بالترقية</string>
+    <string name="surface_error_daily_limit_reply">لقد استخدمت جميع الردود المجانية لهذا اليوم (%1$d). عد غدًا أو قم بالترقية للاستخدام غير المحدود.</string>
+    <string name="surface_error_daily_limit_refine">لقد استخدمت جميع مرات تحسين الصياغة المجانية لهذا اليوم (%1$d). عد غدًا أو قم بالترقية للاستخدام غير المحدود.</string>
+    <string name="surface_error_daily_limit_summarize">لقد استخدمت جميع الملخصات المجانية لهذا اليوم (%1$d). عد غدًا أو قم بالترقية للاستخدام غير المحدود.</string>
+    <string name="surface_error_daily_limit_explain">لقد استخدمت جميع الشروحات المجانية لهذا اليوم (%1$d). عد غدًا أو قم بالترقية للاستخدام غير المحدود.</string>
     <string name="surface_error_rate_limit">طلبات كثيرة جدًا. انتظر لحظة</string>
     <string name="surface_error_maintenance">الخدمة قيد الصيانة</string>
     <string name="surface_error_network">لا يوجد اتصال بالإنترنت</string>

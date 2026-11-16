@@ -79,6 +79,10 @@
     <string name="surface_error_paid_plan">Cette fonctionnalité nécessite un forfait payant</string>
     <string name="surface_error_text_too_long">Texte trop long</string>
     <string name="surface_error_quota">Quota quotidien atteint. Réessayez demain ou passez à la version supérieure</string>
+    <string name="surface_error_daily_limit_reply">Vous avez utilisé vos %1$d réponses gratuites du jour. Revenez demain ou passez à l\'illimité.</string>
+    <string name="surface_error_daily_limit_refine">Vous avez utilisé vos %1$d reformulations gratuites du jour. Revenez demain ou passez à l\'illimité.</string>
+    <string name="surface_error_daily_limit_summarize">Vous avez utilisé vos %1$d résumés gratuits du jour. Revenez demain ou passez à l\'illimité.</string>
+    <string name="surface_error_daily_limit_explain">Vous avez utilisé vos %1$d explications gratuites du jour. Revenez demain ou passez à l\'illimité.</string>
     <string name="surface_error_rate_limit">Trop de requêtes. Patientez un instant</string>
     <string name="surface_error_maintenance">Service en maintenance</string>
     <string name="surface_error_network">Pas de connexion internet</string>

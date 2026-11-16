@@ -558,6 +558,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorQuotaExceeded => '今日额度已用完 — 明天再试或升级';
 
   @override
+  String errDailyLimitReply(int n) {
+    return '今天的 $n 次免费回复已用完。请明天再来，或升级以无限使用。';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return '今天的 $n 次免费润色已用完。请明天再来，或升级以无限使用。';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return '今天的 $n 次免费摘要已用完。请明天再来，或升级以无限使用。';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return '今天的 $n 次免费解释已用完。请明天再来，或升级以无限使用。';
+  }
+
+  @override
   String get errorRateLimit => '请求过多 — 请稍候';
 
   @override

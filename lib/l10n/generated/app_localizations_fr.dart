@@ -583,6 +583,26 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quota quotidien atteint — réessayez demain ou passez à la version supérieure';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'Vous avez utilisé vos $n réponses gratuites du jour. Revenez demain ou passez à l\'illimité.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'Vous avez utilisé vos $n reformulations gratuites du jour. Revenez demain ou passez à l\'illimité.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'Vous avez utilisé vos $n résumés gratuits du jour. Revenez demain ou passez à l\'illimité.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'Vous avez utilisé vos $n explications gratuites du jour. Revenez demain ou passez à l\'illimité.';
+  }
+
+  @override
   String get errorRateLimit => 'Trop de requêtes — patientez un instant';
 
   @override

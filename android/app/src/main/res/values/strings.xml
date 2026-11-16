@@ -23,6 +23,10 @@
     <string name="surface_error_paid_plan">This feature requires a paid plan</string>
     <string name="surface_error_text_too_long">Text too long</string>
     <string name="surface_error_quota">Daily quota reached. Try again tomorrow or upgrade</string>
+    <string name="surface_error_daily_limit_reply">You have used all %1$d free replies for today. Come back tomorrow or upgrade for unlimited use.</string>
+    <string name="surface_error_daily_limit_refine">You have used all %1$d free refines for today. Come back tomorrow or upgrade for unlimited use.</string>
+    <string name="surface_error_daily_limit_summarize">You have used all %1$d free summaries for today. Come back tomorrow or upgrade for unlimited use.</string>
+    <string name="surface_error_daily_limit_explain">You have used all %1$d free explanations for today. Come back tomorrow or upgrade for unlimited use.</string>
     <string name="surface_error_rate_limit">Too many requests. Wait a moment</string>
     <string name="surface_error_maintenance">Service is under maintenance</string>
     <string name="surface_error_network">No internet connection</string>

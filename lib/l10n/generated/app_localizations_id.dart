@@ -580,6 +580,26 @@ class AppLocalizationsId extends AppLocalizations {
       'Kuota harian tercapai — coba lagi besok atau tingkatkan';
 
   @override
+  String errDailyLimitReply(int n) {
+    return 'Kamu sudah memakai $n balasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.';
+  }
+
+  @override
+  String errDailyLimitRefine(int n) {
+    return 'Kamu sudah memakai $n perbaikan tulisan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.';
+  }
+
+  @override
+  String errDailyLimitSummarize(int n) {
+    return 'Kamu sudah memakai $n ringkasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.';
+  }
+
+  @override
+  String errDailyLimitExplain(int n) {
+    return 'Kamu sudah memakai $n penjelasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.';
+  }
+
+  @override
   String get errorRateLimit => 'Terlalu banyak permintaan — tunggu sebentar';
 
   @override

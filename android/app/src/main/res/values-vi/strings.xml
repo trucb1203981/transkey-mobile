@@ -22,6 +22,10 @@
     <string name="surface_error_paid_plan">Tính năng này yêu cầu gói trả phí</string>
     <string name="surface_error_text_too_long">Văn bản quá dài</string>
     <string name="surface_error_quota">Hết lượt dùng hôm nay. Thử lại ngày mai hoặc nâng cấp</string>
+    <string name="surface_error_daily_limit_reply">Bạn đã dùng hết %1$d lượt trả lời miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.</string>
+    <string name="surface_error_daily_limit_refine">Bạn đã dùng hết %1$d lượt trau chuốt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.</string>
+    <string name="surface_error_daily_limit_summarize">Bạn đã dùng hết %1$d lượt tóm tắt miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.</string>
+    <string name="surface_error_daily_limit_explain">Bạn đã dùng hết %1$d lượt giải thích miễn phí hôm nay. Hãy quay lại vào ngày mai hoặc nâng cấp để dùng không giới hạn.</string>
     <string name="surface_error_rate_limit">Quá nhiều yêu cầu. Vui lòng đợi một chút</string>
     <string name="surface_error_maintenance">Dịch vụ đang bảo trì</string>
     <string name="surface_error_network">Không có kết nối internet</string>

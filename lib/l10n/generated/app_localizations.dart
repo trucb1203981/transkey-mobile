@@ -1208,6 +1208,30 @@ abstract class AppLocalizations {
   /// **'Daily quota reached — try again tomorrow or upgrade'**
   String get errorQuotaExceeded;
 
+  /// No description provided for @errDailyLimitReply.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all {n} free replies for today. Come back tomorrow or upgrade for unlimited use.'**
+  String errDailyLimitReply(int n);
+
+  /// No description provided for @errDailyLimitRefine.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all {n} free refines for today. Come back tomorrow or upgrade for unlimited use.'**
+  String errDailyLimitRefine(int n);
+
+  /// No description provided for @errDailyLimitSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all {n} free summaries for today. Come back tomorrow or upgrade for unlimited use.'**
+  String errDailyLimitSummarize(int n);
+
+  /// No description provided for @errDailyLimitExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all {n} free explanations for today. Come back tomorrow or upgrade for unlimited use.'**
+  String errDailyLimitExplain(int n);
+
   /// No description provided for @errorRateLimit.
   ///
   /// In en, this message translates to:

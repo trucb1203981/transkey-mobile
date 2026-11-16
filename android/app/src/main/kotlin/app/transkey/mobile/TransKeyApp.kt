@@ -73,8 +73,13 @@ class TransKeyApp : FlutterApplication() {
             error: String?,
             errorCode: String?,
             scam: ScamInfo?,
+            limitFeature: String? = null,
+            limitCount: Int? = null,
         ): Boolean {
             val cb = imeResultListeners.remove(reqId) ?: return false
+            if (errorCode == "quota_exceeded") {
+                SurfaceErrors.stashLimit(reqId, limitFeature, limitCount)
+            }
             cb(translation, error, errorCode, scam)
             return true
         }
@@ -105,6 +110,8 @@ class TransKeyApp : FlutterApplication() {
                     val detectedLang = args?.get("detectedLang") as? String
                     val error = args?.get("error") as? String
                     val errorCode = args?.get("errorCode") as? String
+                    val limitFeature = args?.get("limitFeature") as? String
+                    val limitCount = (args?.get("limitCount") as? Number)?.toInt()
                     val reqId = (args?.get("requestId") as? Number)?.toLong() ?: -1L
                     // Bilingual suggestions arrive as two parallel arrays —
                     // sources are the reply text to send back to the
@@ -126,7 +133,7 @@ class TransKeyApp : FlutterApplication() {
 
                     // Keyboard-originated request? Hand the result to its
                     // listener instead of waking BubbleService/the overlay.
-                    if (!dispatchImeResult(reqId, translation, error, errorCode, scam)) {
+                    if (!dispatchImeResult(reqId, translation, error, errorCode, scam, limitFeature, limitCount)) {
                         val intent = Intent(this, BubbleService::class.java).apply {
                             action = BubbleService.ACTION_SHOW_RESULT
                             putExtra(BubbleService.EXTRA_TRANSLATION, translation)
@@ -139,6 +146,8 @@ class TransKeyApp : FlutterApplication() {
                             putExtra(BubbleService.EXTRA_SCAM_REASON, scam?.reason)
                             putExtra(BubbleService.EXTRA_ERROR, error)
                             putExtra(BubbleService.EXTRA_ERROR_CODE, errorCode)
+                            putExtra(BubbleService.EXTRA_LIMIT_FEATURE, limitFeature)
+                            putExtra(BubbleService.EXTRA_LIMIT_COUNT, limitCount ?: -1)
                             putExtra(BubbleService.EXTRA_REQUEST_ID, reqId)
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -3,6 +3,7 @@ import Foundation
 // Decision-logic checks for the iOS keyboard + share extensions. Compile with
 // the shared Foundation-only sources (no UIKit):
 //   swiftc -o /tmp/ios_ext_logic ios/TransKeyShare/APIClient.swift \
+//     ios/TransKeyShare/ExtensionStrings.swift \
 //     ios/Runner/AppGroupStore.swift test/native/ios_extension_logic_test.swift
 //   /tmp/ios_ext_logic
 @main
@@ -94,6 +95,33 @@ struct IOSExtensionLogicTest {
         check(ExtensionLogic.shouldWarm(now: t0, last: nil), "First tap warms")
         check(!ExtensionLogic.shouldWarm(now: t0.addingTimeInterval(5), last: t0), "Within 20s: skip")
         check(ExtensionLogic.shouldWarm(now: t0.addingTimeInterval(21), last: t0), "After 20s: warm")
+
+        // Per-feature daily allowance: the 429 body picks the case, and an
+        // incomplete body stays the plain quota case.
+        let limitBody: [String: Any] = ["code": "quota_exceeded", "reason": "feature_daily_limit",
+                                        "feature": "reply_translate", "limit": 5]
+        check(APIError.quotaError(from: limitBody) == .featureDailyLimit(feature: "reply_translate", limit: 5),
+              "Feature limit body -> featureDailyLimit")
+        check(APIError.quotaError(from: ["code": "quota_exceeded"]) == .quotaExceeded, "Plain quota body")
+        check(APIError.quotaError(from: ["reason": "feature_daily_limit", "feature": "refine"]) == .quotaExceeded,
+              "Missing limit -> plain quota")
+        check(APIError.quotaError(from: ["reason": "feature_daily_limit", "feature": "refine", "limit": 0])
+              == .quotaExceeded, "Zero limit -> plain quota")
+        check(APIError.featureDailyLimit(feature: "refine", limit: 5).action == .upgrade, "Limit offers upgrade")
+        check(APIError.featureDailyLimit(feature: "refine", limit: 5).messageKey == "errDailyLimitRefine",
+              "Refine key")
+        check(APIError.featureDailyLimit(feature: "new_thing", limit: 5).messageKey == "errQuota",
+              "Unknown feature -> plain quota text")
+
+        // String tables: every locale has every key, and the number lands.
+        check(KB.coverageGaps().isEmpty, "String table gaps: \(KB.coverageGaps().prefix(5))")
+        for feature in ["reply_translate", "refine", "summarize", "explain"] {
+            let text = APIError.featureDailyLimit(feature: feature, limit: 5).localizedMessage
+            check(text.contains("5") && !text.contains("{n}") && !text.hasPrefix("err"),
+                  "Daily limit text for \(feature): \(text)")
+        }
+        check(APIError.quotaExceeded.localizedMessage == KB.t("errQuota"), "Plain quota text unchanged")
+        check(KB.t("summarize") != "summarize" && KB.t("linkHint") != "linkHint", "Share strings resolve")
 
         print("ios_extension_logic_test: \(assertions) assertions passed")
     }

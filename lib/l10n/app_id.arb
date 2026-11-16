@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Paket Mobile tidak dapat digunakan di desktop",
   "errorTextTooLong": "Teks terlalu panjang (maks 5000 karakter)",
   "errorQuotaExceeded": "Kuota harian tercapai — coba lagi besok atau tingkatkan",
+  "errDailyLimitReply": "Kamu sudah memakai {n} balasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "Kamu sudah memakai {n} perbaikan tulisan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "Kamu sudah memakai {n} ringkasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "Kamu sudah memakai {n} penjelasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "Terlalu banyak permintaan — tunggu sebentar",
   "errorMaintenance": "Layanan sedang dalam pemeliharaan",
   "errorNetwork": "Tidak ada koneksi internet",

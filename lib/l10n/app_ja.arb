@@ -202,6 +202,38 @@
   "errorMobilePlanDesktopBlocked": "Mobile プランはデスクトップでは使えません",
   "errorTextTooLong": "テキストが長すぎます(最大 5000 文字)",
   "errorQuotaExceeded": "本日の上限に達しました — 明日再度お試しいただくか、アップグレードしてください",
+  "errDailyLimitReply": "本日の無料の返信（{n}回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。",
+  "@errDailyLimitReply": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitRefine": "本日の無料の文章の磨き上げ（{n}回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。",
+  "@errDailyLimitRefine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitSummarize": "本日の無料の要約（{n}回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。",
+  "@errDailyLimitSummarize": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errDailyLimitExplain": "本日の無料の解説（{n}回）を使い切りました。明日またお試しいただくか、アップグレードで無制限にご利用ください。",
+  "@errDailyLimitExplain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "errorRateLimit": "リクエストが多すぎます — 少し待ってください",
   "errorMaintenance": "サービスはメンテナンス中です",
   "errorNetwork": "インターネットに接続されていません",

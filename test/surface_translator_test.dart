@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:transkey_mobile/core/api/api_errors.dart';
 import 'package:transkey_mobile/features/translate/services/bubble_translate_cache.dart';
 import 'package:transkey_mobile/features/translate/services/surface_translator.dart';
 import 'package:transkey_mobile/features/translate/services/text_request.dart';
@@ -134,6 +135,23 @@ void main() {
       final o = await failWith(_http(429, {'code': 'quota_exceeded'}));
       expect(o.errorCode, SurfaceErrorCode.quotaExceeded);
       expect(o.errorCode, 'quota_exceeded', reason: 'native already keys on it');
+    });
+    test('per-feature daily limit carries feature and number', () async {
+      final o = await failWith(_http(429, {
+        'code': 'quota_exceeded',
+        'reason': 'feature_daily_limit',
+        'feature': 'refine',
+        'limit': 5,
+      }));
+      expect(o.errorCode, SurfaceErrorCode.quotaExceeded);
+      expect(o.limitFeature, DailyLimitFeature.refine);
+      expect(o.limitFeature?.wireName, 'refine');
+      expect(o.limitCount, 5);
+    });
+    test('generic quota has no feature data', () async {
+      final o = await failWith(_http(429, {'code': 'quota_exceeded'}));
+      expect(o.limitFeature, isNull);
+      expect(o.limitCount, isNull);
     });
     test('rate limit', () async {
       expect((await failWith(_http(429))).errorCode, SurfaceErrorCode.rateLimit);

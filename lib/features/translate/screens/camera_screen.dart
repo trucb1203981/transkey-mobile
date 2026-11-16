@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/api/api_errors.dart';
 import '../../../core/api/dio_client.dart';
 import '../../../core/auth/session_store.dart';
 import '../../../core/camera/camera_service.dart';
@@ -2236,7 +2237,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen>
       return l.errorFeatureRequiresPaid;
     }
     if (status == 429 && code == 'quota_exceeded') {
-      return l.errorQuotaExceeded;
+      final ex = ApiException.fromDio(e);
+      return dailyLimitMessage(l, ex.limitFeature, ex.limitCount) ??
+          l.errorQuotaExceeded;
     }
     return null;
   }

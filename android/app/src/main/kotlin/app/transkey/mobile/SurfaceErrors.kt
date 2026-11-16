@@ -24,6 +24,68 @@ internal object SurfaceErrors {
         else -> null
     }
 
+    /**
+     * String resource for a per-feature daily-limit message ("You have used
+     * all N free replies today..."). Null for an unknown feature or a missing
+     * or non-positive limit, so the caller falls back to the generic quota text.
+     */
+    fun limitMessageRes(feature: String?, limit: Int?): Int? {
+        if (limit == null || limit <= 0) return null
+        return when (feature) {
+            "reply" -> R.string.surface_error_daily_limit_reply
+            "refine" -> R.string.surface_error_daily_limit_refine
+            "summarize" -> R.string.surface_error_daily_limit_summarize
+            "explain" -> R.string.surface_error_daily_limit_explain
+            else -> null
+        }
+    }
+
+    /** Per-feature daily-limit text, or null when the data is unusable. */
+    fun limitMessage(feature: String?, limit: Int?, formatted: (Int, Int) -> String): String? {
+        val res = limitMessageRes(feature, limit) ?: return null
+        return formatted(res, limit!!)
+    }
+
+    // Daily-limit detail of the latest keyboard request. The keyboard callback
+    // type is fixed (translation, error, errorCode, scam), so the detail rides
+    // beside it, keyed by request id, and is read with [takeLimit].
+    private class Limit(val reqId: Long, val feature: String, val count: Int)
+
+    @Volatile
+    private var pendingLimit: Limit? = null
+
+    fun stashLimit(reqId: Long, feature: String?, limit: Int?) {
+        pendingLimit = if (feature != null && limitMessageRes(feature, limit) != null) {
+            Limit(reqId, feature, limit!!)
+        } else null
+    }
+
+    /** Daily-limit text for keyboard request [reqId] (consumed), or null. */
+    fun takeLimitMessage(reqId: Long, formatted: (Int, Int) -> String): String? {
+        val l = pendingLimit ?: return null
+        pendingLimit = null
+        if (l.reqId != reqId) return null
+        return limitMessage(l.feature, l.count, formatted)
+    }
+
+    /**
+     * Like [message], but a quota_exceeded error carrying per-feature
+     * daily-limit data shows the specific text (feature name + number).
+     */
+    fun message(
+        code: String?,
+        fallback: String?,
+        limitFeature: String?,
+        limitCount: Int?,
+        formatted: (Int, Int) -> String,
+        localized: (Int) -> String,
+    ): String {
+        if (code == "quota_exceeded") {
+            limitMessage(limitFeature, limitCount, formatted)?.let { return it }
+        }
+        return message(code, fallback, localized)
+    }
+
     /** The message to show: localized by code, else [fallback], else generic. */
     fun message(code: String?, fallback: String?, localized: (Int) -> String): String =
         messageRes(code)?.let(localized)

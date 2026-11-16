@@ -24,6 +24,10 @@
     <string name="surface_error_paid_plan">Эта функция требует платного тарифа</string>
     <string name="surface_error_text_too_long">Текст слишком длинный</string>
     <string name="surface_error_quota">Дневной лимит исчерпан. Попробуйте завтра или обновите тариф</string>
+    <string name="surface_error_daily_limit_reply">Вы использовали все бесплатные ответы на сегодня (%1$d). Возвращайтесь завтра или перейдите на безлимит.</string>
+    <string name="surface_error_daily_limit_refine">Вы использовали все бесплатные улучшения текста на сегодня (%1$d). Возвращайтесь завтра или перейдите на безлимит.</string>
+    <string name="surface_error_daily_limit_summarize">Вы использовали все бесплатные пересказы на сегодня (%1$d). Возвращайтесь завтра или перейдите на безлимит.</string>
+    <string name="surface_error_daily_limit_explain">Вы использовали все бесплатные объяснения на сегодня (%1$d). Возвращайтесь завтра или перейдите на безлимит.</string>
     <string name="surface_error_rate_limit">Слишком много запросов. Подождите немного</string>
     <string name="surface_error_maintenance">Сервис на техническом обслуживании</string>
     <string name="surface_error_network">Нет подключения к интернету</string>

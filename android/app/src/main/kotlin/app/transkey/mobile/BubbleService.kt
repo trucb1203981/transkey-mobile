@@ -113,6 +113,9 @@ class BubbleService : Service() {
         // Stable machine-readable error code from Dart (SurfaceErrors.kt maps
         // it to a localized message; EXTRA_ERROR is the English fallback).
         const val EXTRA_ERROR_CODE = "error_code"
+        // Per-feature daily-limit data (reply/refine/summarize/explain, count).
+        const val EXTRA_LIMIT_FEATURE = "limit_feature"
+        const val EXTRA_LIMIT_COUNT = "limit_count"
         const val EXTRA_REQUEST_ID = "request_id"
 
         const val METHOD_CHANNEL = "transkey/bubble"
@@ -667,12 +670,20 @@ class BubbleService : Service() {
                     intent.getStringExtra(EXTRA_SCAM_REASON),
                 )
                 val errorCode = intent.getStringExtra(EXTRA_ERROR_CODE)
+                val limitFeature = intent.getStringExtra(EXTRA_LIMIT_FEATURE)
+                val limitCount = intent.getIntExtra(EXTRA_LIMIT_COUNT, -1).takeIf { it > 0 }
                 val reqId = intent.getLongExtra(EXTRA_REQUEST_ID, -1)
                 if (reqId == currentRequestId) {
                     if (!translation.isNullOrBlank()) {
                         showResult(translation, romanization, detectedLang, suggestions, scam)
                     } else {
-                        showError(SurfaceErrors.message(errorCode, error) { localized(it) })
+                        showError(
+                            SurfaceErrors.message(
+                                errorCode, error, limitFeature, limitCount,
+                                formatted = { res, n -> localized(res, n) },
+                                localized = { localized(it) },
+                            ),
+                        )
                     }
                 }
             }

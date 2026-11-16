@@ -811,7 +811,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 // banner respects the user's locale; fall back to the raw
                 // message field only for codes we don't have a mapping for
                 // (effectively only the catch-unknown branch).
-                state!.errorCode?.localize(l) ?? state.error ?? l.errorGeneric,
+                dailyLimitMessage(l, state!.limitFeature, state.limitCount) ??
+                    state.errorCode?.localize(l) ??
+                    state.error ??
+                    l.errorGeneric,
                 style: const TextStyle(color: AppColors.red),
               ),
             ),

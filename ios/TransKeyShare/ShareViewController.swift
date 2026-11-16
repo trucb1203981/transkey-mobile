@@ -155,7 +155,7 @@ class ShareViewController: UIViewController {
         stack.addArrangedSubview(imagePreview)
 
         // Source header
-        sourceLabel.text = "Source text"
+        sourceLabel.text = KB.t("sourceText")
         sourceLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         sourceLabel.textColor = secondaryLabel
         stack.addArrangedSubview(sourceLabel)
@@ -178,10 +178,10 @@ class ShareViewController: UIViewController {
         buttonStack.distribution = .fillEqually
         buttonStack.spacing = 8
 
-        configureButton(translateBtn, title: "Translate", icon: "doc.text.magnifyingglass", color: primary, enabled: true)
-        configureButton(summarizeBtn, title: "Summarize", icon: "list.bullet.clipboard", color: primary, enabled: canSummarize)
-        configureButton(explainBtn, title: "Explain", icon: "lightbulb", color: primary, enabled: canExplain)
-        configureButton(refineBtn, title: "Refine", icon: "wand.and.stars", color: primary, enabled: canRefine)
+        configureButton(translateBtn, title: KB.t("translate"), icon: "doc.text.magnifyingglass", color: primary, enabled: true)
+        configureButton(summarizeBtn, title: KB.t("summarize"), icon: "list.bullet.clipboard", color: primary, enabled: canSummarize)
+        configureButton(explainBtn, title: KB.t("explain"), icon: "lightbulb", color: primary, enabled: canExplain)
+        configureButton(refineBtn, title: KB.t("refine"), icon: "wand.and.stars", color: primary, enabled: canRefine)
 
         translateBtn.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
         summarizeBtn.addTarget(self, action: #selector(summarizeTapped), for: .touchUpInside)
@@ -254,7 +254,7 @@ class ShareViewController: UIViewController {
         actionStack.distribution = .fillEqually
         actionStack.spacing = 8
 
-        copyButton.setTitle("Copy", for: .normal)
+        copyButton.setTitle(KB.t("copy"), for: .normal)
         copyButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         copyButton.backgroundColor = primary
         copyButton.setTitleColor(.white, for: .normal)
@@ -262,7 +262,7 @@ class ShareViewController: UIViewController {
         copyButton.addTarget(self, action: #selector(copyTapped), for: .touchUpInside)
         copyButton.isHidden = true
 
-        closeButton.setTitle("Close", for: .normal)
+        closeButton.setTitle(KB.t("close"), for: .normal)
         closeButton.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
         closeButton.backgroundColor = TKTheme.surface
         closeButton.setTitleColor(TKTheme.textPrimary, for: .normal)
@@ -304,7 +304,7 @@ class ShareViewController: UIViewController {
         let attachments = (extensionContext?.inputItems as? [NSExtensionItem])?
             .flatMap { $0.attachments ?? [] } ?? []
         guard !attachments.isEmpty else {
-            sourceTextView.text = "No text found"
+            sourceTextView.text = KB.t("noTextFound")
             return
         }
 
@@ -320,7 +320,7 @@ class ShareViewController: UIViewController {
         if let textProvider = attachments.first(where: {
             $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier)
         }) {
-            let gate = beginItemLoad(failureText: "Could not read text")
+            let gate = beginItemLoad(failureText: KB.t("couldNotReadText"))
             textProvider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { [weak self] item, _ in
                 // Runs off the main thread: read a shared file HERE (capped),
                 // never on main. A web link is never fetched.
@@ -349,7 +349,7 @@ class ShareViewController: UIViewController {
                     case .link:
                         self.showLinkNotSupported()
                     case .failed:
-                        self.sourceTextView.text = "Could not read text"
+                        self.sourceTextView.text = KB.t("couldNotReadText")
                     }
                 }
             }
@@ -365,7 +365,7 @@ class ShareViewController: UIViewController {
             return
         }
 
-        sourceTextView.text = "No text found"
+        sourceTextView.text = KB.t("noTextFound")
     }
 
     /// Trimmed and capped at the keyboard clipboard's 3000 characters, so the
@@ -378,7 +378,7 @@ class ShareViewController: UIViewController {
 
     private func showLinkNotSupported() {
         sourceText = ""
-        sourceTextView.text = "This is a link. Open the page, select the text you want, and share that text to TransKey."
+        sourceTextView.text = KB.t("linkHint")
     }
 
     /// NSItemProvider.loadItem is not guaranteed to call back. Start the
@@ -476,8 +476,8 @@ class ShareViewController: UIViewController {
     }
 
     private func extractImage(from provider: NSItemProvider) {
-        sourceTextView.text = "Đang đọc chữ trong ảnh..."
-        let gate = beginItemLoad(failureText: "Could not read image")
+        sourceTextView.text = KB.t("readingImage")
+        let gate = beginItemLoad(failureText: KB.t("couldNotReadImage"))
         provider.loadItem(forTypeIdentifier: UTType.image.identifier, options: nil) { [weak self] item, _ in
             let cgImage: CGImage?
             if let url = item as? URL {
@@ -494,7 +494,7 @@ class ShareViewController: UIViewController {
                 guard gate.fire() else { return }
                 guard let cgImage else {
                     self?.activityIndicator.stopAnimating()
-                    self?.sourceTextView.text = "Could not read image"
+                    self?.sourceTextView.text = KB.t("couldNotReadImage")
                     return
                 }
                 self?.imagePreview.image = UIImage(cgImage: cgImage)
@@ -516,14 +516,14 @@ class ShareViewController: UIViewController {
                 guard let self, ocrDone.fire() else { return }
                 self.activityIndicator.stopAnimating()
                 if let error {
-                    self.errorLabel.text = error.localizedDescription
+                    self.errorLabel.text = error.extensionMessage
                     self.errorLabel.isHidden = false
                     self.sourceTextView.text = ""
                     return
                 }
                 let text = lines.joined(separator: "\n")
                 guard !text.isEmpty else {
-                    self.sourceTextView.text = "No text found in image"
+                    self.sourceTextView.text = KB.t("noTextInImage")
                     return
                 }
                 self.setSource(text)
@@ -558,7 +558,7 @@ class ShareViewController: UIViewController {
                 DispatchQueue.main.async {
                     guard let self, ocrDone.fire() else { return }
                     self.activityIndicator.stopAnimating()
-                    self.errorLabel.text = error.localizedDescription
+                    self.errorLabel.text = error.extensionMessage
                     self.errorLabel.isHidden = false
                     self.sourceTextView.text = ""
                 }
@@ -639,7 +639,7 @@ class ShareViewController: UIViewController {
                 let json = try await action()
                 // A blank result is an error, not an empty card with Copy.
                 guard let translation = ExtensionLogic.resultText(in: json) else {
-                    errorLabel.text = "No result came back. Tap again."
+                    errorLabel.text = KB.t("emptyResult")
                     errorLabel.isHidden = false
                     setLoading(false)
                     return
@@ -650,10 +650,10 @@ class ShareViewController: UIViewController {
                 resultContainer.isHidden = false
                 copyButton.isHidden = false
             } catch let error as APIError {
-                errorLabel.text = error.errorDescription
+                errorLabel.text = error.localizedMessage
                 errorLabel.isHidden = false
             } catch {
-                errorLabel.text = error.localizedDescription
+                errorLabel.text = error.extensionMessage
                 errorLabel.isHidden = false
             }
             setLoading(false)
@@ -668,19 +668,19 @@ class ShareViewController: UIViewController {
             return
         }
         scamTitleLabel.text = "🛡 " + (warning.high
-            ? "Warning: this message shows signs of a scam"
-            : "Caution: this message could be a scam")
+            ? KB.t("scamHigh")
+            : KB.t("scamLow"))
         scamTitleLabel.textColor = warning.high ? TKTheme.red : TKTheme.amber
         scamDetailLabel.text = warning.reason
-            ?? "Be careful before replying, clicking links, or sending money."
+            ?? KB.t("scamHint")
         scamStack.isHidden = false
     }
 
     @objc private func copyTapped() {
         UIPasteboard.general.string = resultText
-        copyButton.setTitle("Copied!", for: .normal)
+        copyButton.setTitle(KB.t("copied"), for: .normal)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.copyButton.setTitle("Copy", for: .normal)
+            self?.copyButton.setTitle(KB.t("copy"), for: .normal)
         }
     }
 
