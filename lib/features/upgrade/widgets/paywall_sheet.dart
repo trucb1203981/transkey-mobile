@@ -26,18 +26,23 @@ import '../services/rewarded_ad_service.dart';
 ///   - `null`  if the upgrade route was taken (sheet popped before
 ///             reward fires; caller can refresh usage on return)
 class PaywallSheet extends ConsumerStatefulWidget {
-  const PaywallSheet({super.key});
+  const PaywallSheet({super.key, this.message});
+
+  /// Replaces the whole-account quota body. Set when ONE feature's free
+  /// daily allowance ran out, so the sheet does not claim the user spent
+  /// the account quota they still have.
+  final String? message;
 
   /// Convenience: showModalBottomSheet wrapper preserving the sheet's
   /// own return-value semantics (see class doc).
-  static Future<bool?> show(BuildContext context) {
+  static Future<bool?> show(BuildContext context, {String? message}) {
     return showModalBottomSheet<bool?>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => const PaywallSheet(),
+      builder: (_) => PaywallSheet(message: message),
     );
   }
 
@@ -194,7 +199,7 @@ class _PaywallSheetState extends ConsumerState<PaywallSheet> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              l.paywallBody,
+              widget.message ?? l.paywallBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
               ),

@@ -79,6 +79,8 @@
     <string name="surface_error_paid_plan">此功能需要付费套餐</string>
     <string name="surface_error_text_too_long">文本过长</string>
     <string name="surface_error_quota">今日额度已用完，明天再试或升级</string>
+    <string name="ime_daily_limit_reply">今天的 %1$d 次免费回复已用完。点按升级</string>
+    <string name="ime_daily_limit_refine">今天的 %1$d 次免费润色已用完。点按升级</string>
     <string name="surface_error_daily_limit_reply">今天的 %1$d 次免费回复已用完。请明天再来，或升级以无限使用。</string>
     <string name="surface_error_daily_limit_refine">今天的 %1$d 次免费润色已用完。请明天再来，或升级以无限使用。</string>
     <string name="surface_error_daily_limit_summarize">今天的 %1$d 次免费摘要已用完。请明天再来，或升级以无限使用。</string>

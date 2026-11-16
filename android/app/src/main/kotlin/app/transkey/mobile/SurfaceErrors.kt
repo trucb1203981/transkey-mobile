@@ -60,11 +60,22 @@ internal object SurfaceErrors {
         } else null
     }
 
-    /** Daily-limit text for keyboard request [reqId] (consumed), or null. */
+    /**
+     * Daily-limit text for keyboard request [reqId] (consumed), or null. The
+     * keyboard strip is one short line that opens the upgrade screen on tap,
+     * so its two features use a compact wording; the long sentence is clipped
+     * at both ends there.
+     */
     fun takeLimitMessage(reqId: Long, formatted: (Int, Int) -> String): String? {
         val l = pendingLimit ?: return null
         pendingLimit = null
         if (l.reqId != reqId) return null
+        val compact = when (l.feature) {
+            "reply" -> R.string.ime_daily_limit_reply
+            "refine" -> R.string.ime_daily_limit_refine
+            else -> null
+        }
+        if (compact != null) return formatted(compact, l.count)
         return limitMessage(l.feature, l.count, formatted)
     }
 

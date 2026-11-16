@@ -357,11 +357,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   /// during a retry race; a second sheet on top of the first is the
   /// noisiest possible UX.
   bool _paywallVisible = false;
-  Future<void> _showPaywall(TranslateMode lastMode) async {
+  Future<void> _showPaywall(TranslateMode lastMode, {String? message}) async {
     if (_paywallVisible) return;
     _paywallVisible = true;
     try {
-      final earned = await PaywallSheet.show(context);
+      final earned = await PaywallSheet.show(context, message: message);
       if (!mounted) return;
       // Clear the error so the result panel doesn't keep showing the
       // 429 red bar after a successful credit / dismiss.
@@ -638,7 +638,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       final prevCode = prev?.valueOrNull?.errorCode;
       final nextCode = nextState?.errorCode;
       if (nextCode == ApiErrorCode.quotaExceeded && nextCode != prevCode) {
-        _showPaywall(nextState!.mode);
+        _showPaywall(
+          nextState!.mode,
+          // One feature's allowance ran out: say that, not "whole quota".
+          message: dailyLimitMessage(
+              l, nextState.limitFeature, nextState.limitCount),
+        );
       }
     });
 

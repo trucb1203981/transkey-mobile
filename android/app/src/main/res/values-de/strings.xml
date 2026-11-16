@@ -79,6 +79,8 @@
     <string name="surface_error_paid_plan">Diese Funktion erfordert einen kostenpflichtigen Plan</string>
     <string name="surface_error_text_too_long">Text zu lang</string>
     <string name="surface_error_quota">Tageslimit erreicht. Morgen erneut versuchen oder upgraden</string>
+    <string name="ime_daily_limit_reply">Alle %1$d Gratis-Antworten für heute verbraucht. Tippen für Upgrade</string>
+    <string name="ime_daily_limit_refine">Alle %1$d Gratis-Verbesserungen für heute verbraucht. Tippen für Upgrade</string>
     <string name="surface_error_daily_limit_reply">Du hast heute alle %1$d kostenlosen Antworten verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.</string>
     <string name="surface_error_daily_limit_refine">Du hast heute alle %1$d kostenlosen Verbesserungen verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.</string>
     <string name="surface_error_daily_limit_summarize">Du hast heute alle %1$d kostenlosen Zusammenfassungen verbraucht. Komm morgen wieder oder upgrade für unbegrenzte Nutzung.</string>

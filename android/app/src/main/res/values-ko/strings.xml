@@ -79,6 +79,8 @@
     <string name="surface_error_paid_plan">이 기능은 유료 플랜이 필요합니다</string>
     <string name="surface_error_text_too_long">텍스트가 너무 깁니다</string>
     <string name="surface_error_quota">오늘 할당량에 도달했습니다. 내일 다시 시도하거나 업그레이드하세요</string>
+    <string name="ime_daily_limit_reply">오늘의 무료 답장 %1$d회를 모두 사용했습니다. 탭하여 업그레이드</string>
+    <string name="ime_daily_limit_refine">오늘의 무료 다듬기 %1$d회를 모두 사용했습니다. 탭하여 업그레이드</string>
     <string name="surface_error_daily_limit_reply">오늘의 무료 답장 %1$d회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.</string>
     <string name="surface_error_daily_limit_refine">오늘의 무료 문장 다듬기 %1$d회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.</string>
     <string name="surface_error_daily_limit_summarize">오늘의 무료 요약 %1$d회를 모두 사용했습니다. 내일 다시 이용하거나 업그레이드해 무제한으로 사용하세요.</string>

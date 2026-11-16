@@ -24,6 +24,8 @@
     <string name="surface_error_paid_plan">Fitur ini memerlukan paket berbayar</string>
     <string name="surface_error_text_too_long">Teks terlalu panjang</string>
     <string name="surface_error_quota">Kuota harian tercapai. Coba lagi besok atau tingkatkan</string>
+    <string name="ime_daily_limit_reply">%1$d balasan gratis hari ini sudah habis. Ketuk untuk upgrade</string>
+    <string name="ime_daily_limit_refine">%1$d perbaikan gratis hari ini sudah habis. Ketuk untuk upgrade</string>
     <string name="surface_error_daily_limit_reply">Kamu sudah memakai %1$d balasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.</string>
     <string name="surface_error_daily_limit_refine">Kamu sudah memakai %1$d perbaikan tulisan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.</string>
     <string name="surface_error_daily_limit_summarize">Kamu sudah memakai %1$d ringkasan gratis hari ini. Kembali lagi besok atau upgrade untuk pemakaian tanpa batas.</string>

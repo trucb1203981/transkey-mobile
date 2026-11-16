@@ -24,6 +24,8 @@
     <string name="surface_error_paid_plan">Questa funzione richiede un piano a pagamento</string>
     <string name="surface_error_text_too_long">Testo troppo lungo</string>
     <string name="surface_error_quota">Limite giornaliero raggiunto. Riprova domani o aggiorna</string>
+    <string name="ime_daily_limit_reply">Hai usato le %1$d risposte gratuite di oggi. Tocca per l\'upgrade</string>
+    <string name="ime_daily_limit_refine">Hai usato le %1$d riformulazioni gratuite di oggi. Tocca per l\'upgrade</string>
     <string name="surface_error_daily_limit_reply">Hai usato tutte le %1$d risposte gratuite di oggi. Torna domani o passa all\'uso illimitato.</string>
     <string name="surface_error_daily_limit_refine">Hai usato tutte le %1$d riformulazioni gratuite di oggi. Torna domani o passa all\'uso illimitato.</string>
     <string name="surface_error_daily_limit_summarize">Hai usato tutti i %1$d riassunti gratuiti di oggi. Torna domani o passa all\'uso illimitato.</string>

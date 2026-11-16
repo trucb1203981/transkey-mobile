@@ -453,8 +453,29 @@ class SuggestionStripView : View {
             size -= sp(0.5f)
             textNotice.textSize = size
         }
-        val base = cy - (textNotice.descent() + textNotice.ascent()) / 2f
-        c.drawText(notice, (left + right) / 2f, base, textNotice)
+        val cx = (left + right) / 2f
+        if (textNotice.measureText(notice) <= maxW) {
+            val base = cy - (textNotice.descent() + textNotice.ascent()) / 2f
+            c.drawText(notice, cx, base, textNotice)
+            return
+        }
+        // Still too wide at the floor size: two lines, broken at the space
+        // nearest the middle, instead of a line clipped at both ends.
+        val mid = notice.length / 2
+        val before = notice.lastIndexOf(' ', mid)
+        val after = notice.indexOf(' ', mid)
+        val cut = when {
+            before < 0 && after < 0 -> mid
+            before < 0 -> after
+            after < 0 -> before
+            else -> if (mid - before <= after - mid) before else after
+        }
+        val first = notice.substring(0, cut).trim()
+        val second = notice.substring(cut).trim()
+        val lineH = textNotice.descent() - textNotice.ascent()
+        val top = cy - lineH - (textNotice.descent() + textNotice.ascent()) / 2f + lineH / 2f
+        c.drawText(first, cx, top, textNotice)
+        c.drawText(second, cx, top + lineH, textNotice)
     }
 
     /** Counter-clockwise circular arrow = "undo". */
