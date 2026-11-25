@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -218,23 +219,7 @@ class TtsNotifier extends Notifier<TtsState> {
     }
 
     final selected = state.voiceByLang[normalizeSpeechLocale(lang)];
-    if (state.mode == TtsMode.natural) {
-      final voice = resolveEdgeVoice(lang, selected);
-      recordSpeechEvent('voice', {'id': id, 'name': voice.name, 'rate': rate});
-      final chunks = speechChunks(cleanSpeechText(text));
-      if (chunks.isEmpty) return;
-      final client = ref.read(edgeSpeechClientProvider);
-      Stream<List<int>> audio() async* {
-        for (final chunk in chunks) {
-          cancellation.check();
-          yield* client.speak(chunk, voice, rate, cancellation);
-        }
-      }
-
-      await ref
-          .read(neuralSpeechOutputProvider)
-          .play(audio(), cancellation, started);
-    } else {
+    Future<void> speakOnDevice(String? selected) async {
       if (await _tts.setLanguage(localeFor(lang)) != 1) {
         throw TtsFailure.unsupported;
       }
@@ -259,11 +244,76 @@ class TtsNotifier extends Notifier<TtsState> {
       cancellation.add(stopDevice);
       try {
         started();
-        await Future.any([_tts.speak(cleanSpeechText(text)), cancelled.future])
+        final spoken = await Future.any<dynamic>(
+                [_tts.speak(cleanSpeechText(text)), cancelled.future])
             .timeout(const Duration(minutes: 10));
+        // The plugin answers 1 for success; null means the wait was cancelled.
+        if (spoken != null && spoken != 1 && !cancellation.isCancelled) {
+          throw TtsFailure.playback;
+        }
       } finally {
         cancellation.remove(stopDevice);
       }
+    }
+
+    if (state.mode == TtsMode.natural) {
+      final voice = resolveEdgeVoice(lang, selected);
+      recordSpeechEvent('voice', {'id': id, 'name': voice.name, 'rate': rate});
+      final chunks = speechChunks(cleanSpeechText(text));
+      if (chunks.isEmpty) return;
+      final client = ref.read(edgeSpeechClientProvider);
+      Stream<List<int>> audio() async* {
+        for (final chunk in chunks) {
+          cancellation.check();
+          yield* client.speak(chunk, voice, rate, cancellation);
+        }
+      }
+
+      var audible = false;
+      final waited = Stopwatch()..start();
+      try {
+        await ref.read(neuralSpeechOutputProvider).play(audio(), cancellation,
+            () {
+          audible = true;
+          started();
+        });
+      } catch (error) {
+        // The online voices depend on a service outside our control (it
+        // rejected every request for weeks in late 2026). When it fails
+        // before any sound, read the text with the device voice instead of
+        // leaving the user with nothing. Once audio has started, a second
+        // voice would repeat speech, so the failure is reported as before.
+        // Only a failed connection qualifies (a local playback problem would
+        // hit the device voice too), and only while the user is still
+        // waiting: speech that starts long after the tap is worse than an
+        // error message.
+        final connectionFailed = error is IOException ||
+            error is TimeoutException ||
+            error is SpeechStreamIncomplete;
+        if (audible ||
+            cancellation.isCancelled ||
+            !connectionFailed ||
+            waited.elapsed > const Duration(seconds: 10)) {
+          rethrow;
+        }
+        recordSpeechEvent('device-fallback', {
+          'id': id,
+          'type': error.runtimeType.toString(),
+          'detail':
+              error.toString().replaceAll(RegExp(r'https?://\S+'), '[url]'),
+        });
+        try {
+          // The saved pick names an online voice, which the device lacks.
+          await speakOnDevice(null);
+        } on SpeechCancelled {
+          rethrow;
+        } catch (_) {
+          // Report the original cause, not the fallback's.
+          throw error;
+        }
+      }
+    } else {
+      await speakOnDevice(selected);
     }
   }
 

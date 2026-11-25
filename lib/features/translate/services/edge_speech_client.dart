@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:crypto/crypto.dart';
+import 'dart:math';
 import 'package:uuid/uuid.dart';
+import 'edge_speech_token.dart';
 import 'speech_text.dart';
 import 'speech_voice.dart';
 import 'speech_diagnostics.dart';
@@ -11,10 +12,15 @@ import 'speech_diagnostics.dart';
 const _token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 const _version = '143.0.3650.96';
 
-String speechToken(DateTime now) {
-  final seconds = now.toUtc().millisecondsSinceEpoch ~/ 1000 + 11644473600;
-  final ticks = (seconds - seconds % 300) * 10000000;
-  return sha256.convert(utf8.encode('$ticks$_token')).toString().toUpperCase();
+String speechToken(DateTime now) => speechTokenV2(now, _token);
+
+/// Random per-connection visitor id the service expects as a cookie.
+String speechVisitorId() {
+  final random = Random.secure();
+  return [
+    for (var i = 0; i < 16; i++)
+      random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ].join().toUpperCase();
 }
 
 String escapeSpeechXml(String text) => text
@@ -164,13 +170,14 @@ class EdgeSpeechClient {
           '/consumer/speech/synthesize/readaloud/edge/v1', {
         'TrustedClientToken': _token,
         'Sec-MS-GEC': speechToken(DateTime.now()),
-        'Sec-MS-GEC-Version': '1-$_version',
+        'Sec-MS-GEC-Version': '2-$_version',
         'ConnectionId': requestId,
       }).replace(scheme: 'wss', port: 443);
       socket = await WebSocket.connect(uri.toString(),
           customClient: client,
           headers: {
             'Origin': 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
+            'Cookie': 'muid=${speechVisitorId()};',
           }).timeout(const Duration(seconds: 15));
       cancellation.check();
       final config = jsonEncode({

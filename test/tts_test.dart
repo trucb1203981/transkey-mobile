@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart';
@@ -23,7 +24,7 @@ class FakeSpeechClient extends EdgeSpeechClient {
   Stream<List<int>> speak(String text, TtsVoice voice, double rate,
       SpeechCancellation cancellation) async* {
     cancellation.check();
-    if (fail) throw StateError('offline');
+    if (fail) throw const SocketException('offline');
     voices.add(voice.locale);
     texts.add(text);
     yield [1, 2, 3];
@@ -272,8 +273,26 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     });
+    test('online voice failure before any sound falls back to the device voice',
+        () async {
+      final calls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('flutter_tts'),
+              (call) async {
+        calls.add(call.method);
+        return 1;
+      });
+      client.fail = true;
+      expect(await tts.speak('Hello!', lang: 'km'), isNull);
+      expect(calls, contains('speak'));
+      expect(container.read(ttsProvider).isBusy, isFalse);
+    });
     test('network error releases loading and another request can play',
         () async {
+      // The device voice is unavailable too, so the original failure shows.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('flutter_tts'), (call) async => 0);
       client.fail = true;
       expect(await tts.speak('Hello!', lang: 'km'), TtsFailure.network);
       expect(container.read(ttsProvider).isBusy, isFalse);
