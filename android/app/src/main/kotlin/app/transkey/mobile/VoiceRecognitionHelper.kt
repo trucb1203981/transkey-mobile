@@ -323,6 +323,7 @@ class VoiceRecognitionHelper(
             "ru" -> "ru-RU"
             "th" -> "th-TH"
             "id" -> "id-ID"
+            "uz" -> "uz-UZ"
             else -> lang
         }
     }

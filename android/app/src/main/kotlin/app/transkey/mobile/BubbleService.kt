@@ -168,7 +168,7 @@ class BubbleService : Service() {
         internal val TARGET_LANGS = listOf(
             // Latin / European
             "en", "vi", "fr", "de", "es", "pt", "it", "nl", "sv", "da",
-            "no", "fi", "pl", "cs", "ro", "hu", "tr",
+            "no", "fi", "pl", "cs", "ro", "hu", "tr", "uz",
             // CJK / SEA
             "ja", "zh", "zh-TW", "ko", "th", "id", "ms", "fil",
             // Cyrillic / Hebrew / Greek / Arabic / Indic (vision path)
@@ -191,7 +191,7 @@ class BubbleService : Service() {
             "it" to "Italian", "nl" to "Dutch", "sv" to "Swedish",
             "da" to "Danish", "no" to "Norwegian", "fi" to "Finnish",
             "pl" to "Polish", "cs" to "Czech", "ro" to "Romanian",
-            "hu" to "Hungarian", "tr" to "Turkish",
+            "hu" to "Hungarian", "tr" to "Turkish", "uz" to "Uzbek",
             // CJK / SEA
             "ja" to "Japanese", "zh" to "Chinese (Simplified)",
             "zh-TW" to "Chinese (Traditional)", "ko" to "Korean",
@@ -220,7 +220,7 @@ class BubbleService : Service() {
         // purpose — every entry needs an offline pack downloaded on the
         // device's Google Speech Services for non-network use.
         internal val VOICE_LANGS = listOf(
-            "en", "vi", "ja", "ko", "zh", "fr", "de", "es", "pt", "ru", "th", "id",
+            "en", "vi", "ja", "ko", "zh", "fr", "de", "es", "pt", "ru", "th", "id", "uz",
         )
 
         // Tone codes — MUST match Flutter `toneOptions` in

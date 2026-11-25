@@ -78,7 +78,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     // QWERTY layout and type direct; the European ones add accent input via a
     // long-press popup (see accentLabelsFor / GboardKeyboardView.accentProvider).
     private enum class Mode {
-        EN, VI, VI_VNI, DE, ES, FR, ID, IT, PT, RU, RU_PHON, AR, TH, KO, KO_CHUN, JA, JA_FLICK, ZH, ZH_TW
+        EN, VI, VI_VNI, DE, ES, FR, ID, IT, PT, UZ, RU, RU_PHON, AR, TH, KO, KO_CHUN, JA, JA_FLICK, ZH, ZH_TW
     }
     private var mode: Mode = Mode.EN
 
@@ -89,6 +89,17 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     private val ACCENT_MAP = mapOf(
         'a' to "àáâäãå", 'c' to "ç", 'e' to "èéêë", 'i' to "ìíîï",
         'n' to "ñ", 'o' to "òóôöõ", 's' to "ß", 'u' to "ùúûü", 'y' to "ÿ",
+    )
+    // Uzbek (Latin) long-press variants. The revised alphabet (law O'RQ-1184,
+    // in force 2027-04-22) writes ö ğ ş ç as single letters; the legacy
+    // spelling oʻ gʻ stays reachable next to them because both remain valid
+    // during the transition. The tutuq belgisi ʼ (U+02BC) has no key of its
+    // own, so it sits on the period (letters layer) and on the apostrophe.
+    // Kept separate from ACCENT_MAP so the other languages' popups do not grow.
+    private val UZBEK_ACCENT_MAP = mapOf(
+        'o' to listOf("ö", "oʻ"), 'g' to listOf("ğ", "gʻ"),
+        's' to listOf("ş"), 'c' to listOf("ç"),
+        '.' to listOf("ʼ"), '\'' to listOf("ʼ", "ʻ"),
     )
     // Arabic long-press variants: hamza/madda forms that have no dedicated key
     // on the Arabic layout. Alef is the important one - أ إ آ are extremely
@@ -429,6 +440,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         Mode.ID -> "Indonesian"
         Mode.IT -> "Italian"
         Mode.PT -> "Portuguese"
+        Mode.UZ -> "Uzbek"
         Mode.RU -> "Russian (Standard)"
         Mode.RU_PHON -> "Russian (Phonetic)"
         Mode.AR -> "Arabic"
@@ -456,6 +468,18 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             // Base first (long-press + release types the base alef), then slide
             // right to the hamza/madda forms. No case, so `shifted` is ignored.
             return (listOf(code.toChar().toString()) + variants.map { it.toString() })
+                .toTypedArray()
+        }
+        if (mode == Mode.UZ) {
+            val base = code.toChar().lowercaseChar()
+            val variants = UZBEK_ACCENT_MAP[base] ?: return null
+            // No corner number here, unlike the European popups: the view
+            // centres the row on the key (clamped at the screen edge), and with
+            // exactly [o, ö, oʻ] the cell under the finger on the 'o' key is ö
+            // in both cases. A fourth cell ("9") shifted oʻ under the finger,
+            // so the slightest move typed the legacy spelling.
+            return (listOf(base.toString()) + variants)
+                .map { if (shifted) it.uppercase() else it }
                 .toTypedArray()
         }
         if (mode !in ACCENT_MODES) return null
@@ -672,7 +696,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         Mode.EN, Mode.VI, Mode.VI_VNI, Mode.ZH, Mode.ZH_TW,
         Mode.ES, Mode.FR, Mode.AR, Mode.PT, Mode.RU, Mode.RU_PHON,
         Mode.ID, Mode.DE, Mode.JA, Mode.JA_FLICK, Mode.KO, Mode.KO_CHUN,
-        Mode.IT, Mode.TH,
+        Mode.IT, Mode.TH, Mode.UZ,
     ).map { mode ->
         val label = modeLabel(mode)
         modeId(mode) to if (mode == Mode.ZH || mode == Mode.ZH_TW) "$label - Pinyin" else label

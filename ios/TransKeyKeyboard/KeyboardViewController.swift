@@ -192,7 +192,7 @@ class KeyboardViewController: UIInputViewController {
         "zh": "Chinese (Simplified)", "zh-TW": "Chinese (Traditional)",
         "ko": "Korean (2-set)", "fr": "French", "es": "Spanish",
         "de": "German", "ru": "Russian (Standard)", "th": "Thai", "id": "Indonesian",
-        "pt": "Portuguese", "it": "Italian", "ar": "Arabic",
+        "pt": "Portuguese", "it": "Italian", "ar": "Arabic", "uz": "Uzbek",
     ]
 
     // MARK: - State
@@ -307,7 +307,7 @@ class KeyboardViewController: UIInputViewController {
     /// Every language the keyboard can type, offered in the typing picker.
     /// Latin languages (de/es/fr/id/it/pt) share QWERTY + the accent popup,
     /// mirroring the Android typing modes.
-    static let typingLangs = ["vi", "vi_vni", "en", "ar", "zh", "zh-TW", "fr", "de", "id", "it", "ja", "ja_flick", "ko", "pt", "ru", "es", "th"]
+    static let typingLangs = ["vi", "vi_vni", "en", "ar", "zh", "zh-TW", "fr", "de", "id", "it", "ja", "ja_flick", "ko", "pt", "ru", "es", "th", "uz"]
 
     /// Both Japanese modes (romaji qwerty + 12-key flick) drive the SAME kana
     /// buffer + henkan, so every conversion check uses this instead of a bare
@@ -2231,7 +2231,7 @@ class KeyboardViewController: UIInputViewController {
     }
 
     private func scheduleVariantTimer(_ touch: UITouch, _ key: KeyButton) {
-        guard layer != .numpad, case .char(let ch) = key.keyType, Self.variantMap[ch] != nil else { return }
+        guard layer != .numpad, case .char(let ch) = key.keyType, variants(for: ch) != nil else { return }
         let timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
             guard let self, let st = self.touchStates[touch], st.mode == .normal else { return }
             st.mode = .variants
@@ -2278,7 +2278,7 @@ class KeyboardViewController: UIInputViewController {
     ]
 
     private func showVariantPopup(for key: KeyButton) {
-        guard case .char(let ch) = key.keyType, let baseVariants = Self.variantMap[ch] else { return }
+        guard case .char(let ch) = key.keyType, let baseVariants = variants(for: ch) else { return }
         dismissVariantPopup()
         let upper = layer == .letters && shiftState != .off && currentLayout.shiftRows == nil
         variantOptions = upper ? baseVariants.map { $0.uppercased() } : baseVariants
@@ -2340,6 +2340,26 @@ class KeyboardViewController: UIInputViewController {
             shiftState = .off
             shiftDidChange()
         }
+    /// Uzbek (Latin) sets, used instead of `variantMap` while typing Uzbek.
+    /// The revised alphabet (law O'RQ-1184, in force 2027-04-22) writes
+    /// ö ğ ş ç as single letters; the legacy spelling oʻ gʻ stays next to
+    /// them because both remain valid during the transition. The tutuq
+    /// belgisi ʼ (U+02BC) has no key of its own, so it sits on the period and
+    /// the apostrophe.
+    private static let uzbekVariantMap: [String: [String]] = [
+        "o": ["o", "ö", "oʻ"],
+        "g": ["g", "ğ", "gʻ"],
+        "s": ["s", "ş"],
+        "c": ["c", "ç"],
+        ".": [".", "ʼ", "…"],
+        "'": ["'", "ʼ", "ʻ", "‘", "’", "`"],
+    ]
+
+    private func variants(for ch: String) -> [String]? {
+        if inputLang == "uz", let uz = Self.uzbekVariantMap[ch] { return uz }
+        return Self.variantMap[ch]
+    }
+
         updateSuggestionBar()
     }
 
