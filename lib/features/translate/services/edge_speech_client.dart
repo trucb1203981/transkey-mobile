@@ -198,6 +198,87 @@ Stream<List<int>> requireFirstSpeechAudio(
   return output.stream;
 }
 
+/// Longest silence tolerated once audio is flowing. The service paces fresh
+/// text at about reading speed, with pauses measured up to six seconds
+/// (2026-11), so the limit sits well above that. Before the first audio the
+/// transport keeps its own, longer limit.
+const speechStallTimeout = Duration(seconds: 15);
+const _speechFirstFrameTimeout = Duration(seconds: 30);
+
+/// The service delivered some audio and then went quiet.
+class SpeechStalled extends TimeoutException {
+  SpeechStalled(Duration limit) : super('TTS_STALLED', limit);
+}
+
+/// Pass [source] through, failing with [failure] when nothing arrives for
+/// [limit]. Both are read at each event, so the allowance can change once
+/// the stream is under way. Every event counts, not only audio, and the
+/// clock stops at the first error: use it with a listener that cancels on
+/// error, as `await for` does.
+Stream<T> boundSpeechSilence<T>(Stream<T> source, Duration Function() limit,
+    Object Function(Duration limit) failure) {
+  StreamSubscription<T>? subscription;
+  Timer? timer;
+  late final StreamController<T> output;
+  void arm() {
+    timer?.cancel();
+    final wait = limit();
+    timer = Timer(wait, () {
+      timer = null;
+      // The stalled source may fail while being torn down; nobody listens.
+      unawaited(
+          subscription?.cancel().then<void>((_) {}, onError: (Object _) {}));
+      subscription = null;
+      output.addError(failure(wait));
+      unawaited(output.close());
+    });
+  }
+
+  void disarm() {
+    timer?.cancel();
+    timer = null;
+  }
+
+  output = StreamController<T>(
+    sync: true,
+    onListen: () {
+      arm();
+      subscription = source.listen(
+        (event) {
+          output.add(event);
+          // The listener may have cancelled while handling the event.
+          if (subscription != null && !output.isPaused) arm();
+        },
+        onError: (Object error, StackTrace stack) {
+          disarm();
+          output.addError(error, stack);
+        },
+        onDone: () {
+          disarm();
+          unawaited(output.close());
+        },
+      );
+    },
+    // A paused listener is not silence from the service.
+    onPause: () {
+      disarm();
+      subscription?.pause();
+    },
+    onResume: () {
+      if (subscription == null) return;
+      subscription?.resume();
+      arm();
+    },
+    onCancel: () async {
+      disarm();
+      final active = subscription;
+      subscription = null;
+      await active?.cancel();
+    },
+  );
+  return output.stream;
+}
+
 /// Each subscription owns its TLS socket; cancellation cannot stop another request.
 class EdgeSpeechClient {
   /// With [firstAudioWithin], connecting, retrying and waiting for the first
@@ -293,7 +374,13 @@ class EdgeSpeechClient {
           '${escapeSpeechXml(text)}</prosody></voice></speak>';
       socket.add(
           'X-RequestId:$requestId\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n$ssml');
-      await for (final frame in socket.timeout(const Duration(seconds: 30))) {
+      final frames = boundSpeechSilence<dynamic>(
+          socket,
+          () => bytes == 0 ? _speechFirstFrameTimeout : speechStallTimeout,
+          (limit) => bytes == 0
+              ? TimeoutException('TTS_TIMEOUT', limit)
+              : SpeechStalled(limit));
+      await for (final frame in frames) {
         cancellation.check();
         if (frame is List<int>) {
           final audio = speechAudioFrame(frame, requestId);

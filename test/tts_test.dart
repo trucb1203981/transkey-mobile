@@ -307,6 +307,21 @@ void main() {
       expect(client.firstAudioLimits.last, speechFirstAudioTimeout);
       expect(calls, contains('speak'));
     });
+    test('a service that stalls before playback hands over to the device voice',
+        () async {
+      final calls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('flutter_tts'),
+              (call) async {
+        calls.add(call.method);
+        return call.method == 'isLanguageAvailable' ? true : 1;
+      });
+      client
+        ..fail = true
+        ..failure = SpeechStalled(speechStallTimeout);
+      expect(await tts.speak('Hello!', lang: 'en'), isNull);
+      expect(calls, contains('speak'));
+    });
     test('only the opening part is hurried, and only with a device voice',
         () async {
       final long = List.filled(80, 'This is one more sentence.').join(' ');

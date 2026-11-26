@@ -213,4 +213,78 @@ void main() {
           lessThanOrEqualTo(speechFallbackWindow));
     });
   });
+
+  group('silence limit', () {
+    const short = Duration(milliseconds: 60);
+    const long = Duration(seconds: 5);
+
+    test('a stream that goes quiet after audio fails with the later limit',
+        () async {
+      var received = 0;
+      final source = StreamController<List<int>>();
+      final started = Stopwatch()..start();
+      final result = boundSpeechSilence<List<int>>(
+              source.stream,
+              () => received == 0 ? long : short,
+              (limit) => received == 0
+                  ? TimeoutException('first', limit)
+                  : SpeechStalled(limit))
+          .map((audio) => received += audio.length)
+          .toList();
+      source.add([1, 2, 3]);
+      await expectLater(result, throwsA(isA<SpeechStalled>()));
+      expect(started.elapsedMilliseconds, lessThan(1000));
+      expect(source.hasListener, isFalse);
+      await source.close();
+    });
+
+    test('steady audio with gaps inside the limit is never cut', () async {
+      final source = StreamController<List<int>>();
+      final result = boundSpeechSilence<List<int>>(
+          source.stream, () => short, (limit) => SpeechStalled(limit)).toList();
+      for (var i = 0; i < 4; i++) {
+        source.add([i]);
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+      await source.close();
+      expect(await result, hasLength(4));
+    });
+
+    test('a paused listener is not treated as a silent service', () async {
+      final source = StreamController<List<int>>();
+      final seen = <List<int>>[];
+      Object? failure;
+      final subscription = boundSpeechSilence<List<int>>(
+              source.stream, () => short, (limit) => SpeechStalled(limit))
+          .listen(seen.add, onError: (Object error) => failure = error);
+      source.add([1]);
+      await Future<void>.delayed(Duration.zero);
+      subscription.pause();
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(failure, isNull);
+      subscription.resume();
+      source.add([2]);
+      await source.close();
+      await subscription.asFuture<void>();
+      expect(seen, hasLength(2));
+      await subscription.cancel();
+    });
+
+    test('cancelling stops the clock and the source', () async {
+      final source = StreamController<List<int>>();
+      final subscription = boundSpeechSilence<List<int>>(
+              source.stream, () => short, (limit) => SpeechStalled(limit))
+          .listen((_) {});
+      await subscription.cancel();
+      expect(source.hasListener, isFalse);
+      // The test runner fails this test if a late timer raises.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await source.close();
+    });
+
+    test('the limit clears the longest pause measured on the live service', () {
+      expect(speechStallTimeout,
+          greaterThanOrEqualTo(const Duration(seconds: 12)));
+    });
+  });
 }

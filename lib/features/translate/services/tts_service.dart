@@ -303,8 +303,14 @@ class TtsNotifier extends Notifier<TtsState> {
         // A first-audio timeout was a deliberate, timely give-up. It always
         // qualifies: its clock starts later than this stopwatch (after the
         // audio engine is ready), so comparing the two could refuse it.
-        final tooLate = error is! SpeechFirstAudioTimeout &&
-            waited.elapsed > speechFallbackWindow;
+        // A stall also qualifies: the service sent too little to start
+        // playback and then went quiet, so the user has heard nothing and
+        // the device voice is still better than an error. That holds only
+        // where the device is known to speak the language.
+        final gaveUpOnPurpose = error is SpeechFirstAudioTimeout ||
+            (error is SpeechStalled && canFallBack);
+        final tooLate =
+            !gaveUpOnPurpose && waited.elapsed > speechFallbackWindow;
         if (audible ||
             cancellation.isCancelled ||
             !connectionFailed ||
