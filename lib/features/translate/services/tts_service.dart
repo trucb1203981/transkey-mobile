@@ -262,10 +262,20 @@ class TtsNotifier extends Notifier<TtsState> {
       final chunks = speechChunks(cleanSpeechText(text));
       if (chunks.isEmpty) return;
       final client = ref.read(edgeSpeechClientProvider);
+      // Ask for a quick failure only where the device voice can take over:
+      // the opening part, on a phone that speaks this language. Later parts
+      // and other languages keep the patient limits, since giving up early
+      // there would only cut speech short.
+      final canFallBack = await _deviceSpeaks(lang);
+      cancellation.check();
       Stream<List<int>> audio() async* {
+        var opening = true;
         for (final chunk in chunks) {
           cancellation.check();
-          yield* client.speak(chunk, voice, rate, cancellation);
+          yield* client.speak(chunk, voice, rate, cancellation,
+              firstAudioWithin:
+                  opening && canFallBack ? speechFirstAudioTimeout : null);
+          opening = false;
         }
       }
 
@@ -290,10 +300,15 @@ class TtsNotifier extends Notifier<TtsState> {
         final connectionFailed = error is IOException ||
             error is TimeoutException ||
             error is SpeechStreamIncomplete;
+        // A first-audio timeout was a deliberate, timely give-up. It always
+        // qualifies: its clock starts later than this stopwatch (after the
+        // audio engine is ready), so comparing the two could refuse it.
+        final tooLate = error is! SpeechFirstAudioTimeout &&
+            waited.elapsed > speechFallbackWindow;
         if (audible ||
             cancellation.isCancelled ||
             !connectionFailed ||
-            waited.elapsed > const Duration(seconds: 10)) {
+            tooLate) {
           rethrow;
         }
         recordSpeechEvent('device-fallback', {
@@ -314,6 +329,18 @@ class TtsNotifier extends Notifier<TtsState> {
       }
     } else {
       await speakOnDevice(selected);
+    }
+  }
+
+  Future<bool> _deviceSpeaks(String lang) async {
+    try {
+      // A slow or stuck device engine must not hold up the online voice.
+      return await _tts
+              .isLanguageAvailable(localeFor(lang))
+              .timeout(const Duration(seconds: 1)) ==
+          true;
+    } catch (_) {
+      return false;
     }
   }
 

@@ -129,14 +129,106 @@ Stream<List<int>> retrySpeechTransport(
   }
 }
 
+/// How long a caller with a fallback voice waits for the first audio. Reading
+/// falls back to the device voice only within [speechFallbackWindow] of the
+/// tap, so a service that accepts the request and then says nothing has to be
+/// given up on before that window closes. A healthy first audio takes about a
+/// second.
+const speechFirstAudioTimeout = Duration(seconds: 7);
+
+/// After this long, speech that starts late is worse than an error message.
+const speechFallbackWindow = Duration(seconds: 10);
+
+/// The first audio did not arrive inside the caller's budget. Its own type
+/// lets the caller tell "gave up on purpose, in time" from a slow failure
+/// without comparing clocks that started at different moments.
+class SpeechFirstAudioTimeout extends TimeoutException {
+  SpeechFirstAudioTimeout(Duration limit)
+      : super('TTS_FIRST_AUDIO_TIMEOUT', limit);
+}
+
+/// Pass [source] through, but fail with [SpeechFirstAudioTimeout] when no audio
+/// has arrived within [limit] of listening. [abandon] must stop the work
+/// behind [source]; later gaps are left to the transport's own limits.
+Stream<List<int>> requireFirstSpeechAudio(
+    Stream<List<int>> source, Duration limit, void Function() abandon) {
+  StreamSubscription<List<int>>? subscription;
+  Timer? timer;
+  late final StreamController<List<int>> output;
+  void stopTimer() {
+    timer?.cancel();
+    timer = null;
+  }
+
+  output = StreamController<List<int>>(
+    sync: true,
+    onListen: () {
+      timer = Timer(limit, () {
+        timer = null;
+        // Stopping the work makes it fail (a cancelled connect, a closed
+        // socket). Nobody listens any more, so that failure ends here
+        // instead of surfacing as an unhandled error.
+        unawaited(
+            subscription?.cancel().then<void>((_) {}, onError: (Object _) {}));
+        subscription = null;
+        abandon();
+        output.addError(SpeechFirstAudioTimeout(limit));
+        unawaited(output.close());
+      });
+      subscription = source.listen(
+        (audio) {
+          if (audio.isNotEmpty) stopTimer();
+          output.add(audio);
+        },
+        onError: (Object error, StackTrace stack) {
+          stopTimer();
+          output.addError(error, stack);
+        },
+        onDone: () {
+          stopTimer();
+          unawaited(output.close());
+        },
+      );
+    },
+    onCancel: () async {
+      stopTimer();
+      await subscription?.cancel();
+    },
+  );
+  return output.stream;
+}
+
 /// Each subscription owns its TLS socket; cancellation cannot stop another request.
 class EdgeSpeechClient {
-  Stream<List<int>> speak(String text, TtsVoice voice, double rate,
-          SpeechCancellation cancellation) =>
-      // _speak caps each request at 8 MB of compressed audio. The player
-      // separately bounds its decoded PCM queue, so neither buffer is unbounded.
-      bufferSpeechTransport(retrySpeechTransport(
+  /// With [firstAudioWithin], connecting, retrying and waiting for the first
+  /// audio share that one budget; without it the patient limits apply.
+  Stream<List<int>> speak(
+      String text, TtsVoice voice, double rate, SpeechCancellation cancellation,
+      {Duration? firstAudioWithin}) {
+    // _speak caps each request at 8 MB of compressed audio. The player
+    // separately bounds its decoded PCM queue, so neither buffer is unbounded.
+    if (firstAudioWithin == null) {
+      return bufferSpeechTransport(retrySpeechTransport(
           () => _speak(text, voice, rate, cancellation), cancellation));
+    }
+    // Giving up must close this attempt's socket without cancelling the whole
+    // read, which the caller still wants to finish with another voice.
+    final attempt = SpeechCancellation();
+    Stream<List<int>> guarded() async* {
+      cancellation.add(attempt.cancel);
+      try {
+        yield* requireFirstSpeechAudio(
+            retrySpeechTransport(
+                () => _speak(text, voice, rate, attempt), attempt),
+            firstAudioWithin,
+            attempt.cancel);
+      } finally {
+        cancellation.remove(attempt.cancel);
+      }
+    }
+
+    return bufferSpeechTransport(guarded());
+  }
 
   Stream<List<int>> _speak(String text, TtsVoice voice, double rate,
       SpeechCancellation cancellation) async* {

@@ -19,12 +19,16 @@ import 'package:transkey_mobile/features/translate/services/tts_service.dart';
 class FakeSpeechClient extends EdgeSpeechClient {
   final voices = <String>[];
   final texts = <String>[];
+  final firstAudioLimits = <Duration?>[];
   bool fail = false;
+  Object? failure;
   @override
-  Stream<List<int>> speak(String text, TtsVoice voice, double rate,
-      SpeechCancellation cancellation) async* {
+  Stream<List<int>> speak(
+      String text, TtsVoice voice, double rate, SpeechCancellation cancellation,
+      {Duration? firstAudioWithin}) async* {
+    firstAudioLimits.add(firstAudioWithin);
     cancellation.check();
-    if (fail) throw const SocketException('offline');
+    if (fail) throw failure ?? const SocketException('offline');
     voices.add(voice.locale);
     texts.add(text);
     yield [1, 2, 3];
@@ -286,6 +290,48 @@ void main() {
       expect(await tts.speak('Hello!', lang: 'km'), isNull);
       expect(calls, contains('speak'));
       expect(container.read(ttsProvider).isBusy, isFalse);
+    });
+    test('giving up on a silent service hands over to the device voice',
+        () async {
+      final calls = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('flutter_tts'),
+              (call) async {
+        calls.add(call.method);
+        return call.method == 'isLanguageAvailable' ? true : 1;
+      });
+      client
+        ..fail = true
+        ..failure = SpeechFirstAudioTimeout(speechFirstAudioTimeout);
+      expect(await tts.speak('Hello!', lang: 'en'), isNull);
+      expect(client.firstAudioLimits.last, speechFirstAudioTimeout);
+      expect(calls, contains('speak'));
+    });
+    test('only the opening part is hurried, and only with a device voice',
+        () async {
+      final long = List.filled(80, 'This is one more sentence.').join(' ');
+      Future<List<Duration?>> limitsWith(Object available) async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+                const MethodChannel('flutter_tts'),
+                (call) async =>
+                    call.method == 'isLanguageAvailable' ? available : 1);
+        client.firstAudioLimits.clear();
+        final before = output.pending.length;
+        final speaking = tts.speak(long, lang: 'en');
+        await until(() =>
+            output.pending.length > before &&
+            container.read(ttsProvider).isPlaying);
+        output.pending.last.complete();
+        await speaking;
+        return client.firstAudioLimits.toList();
+      }
+
+      final hurried = await limitsWith(true);
+      expect(hurried.length, greaterThan(1));
+      expect(hurried.first, speechFirstAudioTimeout);
+      expect(hurried.skip(1), everyElement(isNull));
+      expect(await limitsWith(false), everyElement(isNull));
     });
     test('network error releases loading and another request can play',
         () async {

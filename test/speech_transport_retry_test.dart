@@ -135,4 +135,82 @@ void main() {
     ]);
     expect(attempts, 2);
   });
+
+  group('first audio budget', () {
+    test('a silent service is abandoned once the budget is spent', () async {
+      var abandoned = 0;
+      final silent = StreamController<List<int>>();
+      final started = Stopwatch()..start();
+      await expectLater(
+          requireFirstSpeechAudio(silent.stream,
+              const Duration(milliseconds: 60), () => abandoned++).toList(),
+          throwsA(isA<TimeoutException>()));
+      expect(abandoned, 1);
+      expect(started.elapsedMilliseconds, lessThan(1000));
+      expect(silent.hasListener, isFalse);
+      await silent.close();
+    });
+
+    test('audio inside the budget lifts it for the rest of the stream',
+        () async {
+      var abandoned = 0;
+      final source = StreamController<List<int>>();
+      final received = requireFirstSpeechAudio(source.stream,
+          const Duration(milliseconds: 60), () => abandoned++).toList();
+      source.add([1, 2]);
+      // A later gap longer than the budget belongs to the transport's limits.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      source.add([3]);
+      await source.close();
+      expect(await received, [
+        [1, 2],
+        [3]
+      ]);
+      expect(abandoned, 0);
+    });
+
+    test('an empty frame does not count as audio', () async {
+      final source = StreamController<List<int>>();
+      final result = requireFirstSpeechAudio(
+              source.stream, const Duration(milliseconds: 60), () {})
+          .toList();
+      source.add(const []);
+      await expectLater(result, throwsA(isA<TimeoutException>()));
+      await source.close();
+    });
+
+    test('a failure before the budget ends passes through unchanged', () async {
+      var abandoned = 0;
+      await expectLater(
+          requireFirstSpeechAudio(
+              Stream<List<int>>.error(const SocketException('refused')),
+              const Duration(seconds: 5),
+              () => abandoned++).toList(),
+          throwsA(isA<SocketException>()));
+      expect(abandoned, 0);
+    });
+
+    test('abandoned work may fail afterwards without an unhandled error',
+        () async {
+      final abandoned = Completer<void>();
+      Stream<List<int>> work() async* {
+        await abandoned.future;
+        // What a cancelled connect or a closed socket does.
+        throw const SocketException('closed');
+      }
+
+      await expectLater(
+          requireFirstSpeechAudio(
+                  work(), const Duration(milliseconds: 60), abandoned.complete)
+              .toList(),
+          throwsA(isA<TimeoutException>()));
+      // The test runner fails this test if the late failure escapes.
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
+
+    test('the fallback window leaves room after the budget', () {
+      expect(speechFirstAudioTimeout + const Duration(seconds: 2),
+          lessThanOrEqualTo(speechFallbackWindow));
+    });
+  });
 }
