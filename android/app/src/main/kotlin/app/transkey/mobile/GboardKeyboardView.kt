@@ -113,6 +113,12 @@ class GboardKeyboardView : KeyboardView {
     // Gboard. Repeatable keys (backspace) fire on hold.
     private var actionListener: OnKeyboardActionListener? = null
     private val pointerKeys = SparseArray<Keyboard.Key>()
+
+    /**
+     * True while a finger still holds a key or drags the space bar (the one
+     * just lifted is not counted).
+     */
+    val hasFingerDown: Boolean get() = pointerKeys.size() > 0 || spacePointerId != -1
     /**
      * Pointers whose character was already emitted by the roll-over commit in
      * [pointerDown] (or by a held repeat), so their lift must not emit it again.

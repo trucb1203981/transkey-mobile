@@ -69,6 +69,8 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     // its own numpad layout has no ABC key, so the user stays in it.
     private enum class Layer { LETTERS, SYMBOLS, SYMBOLS2, NUMBER }
     private var layer: Layer = Layer.LETTERS
+    // A return to the letters that waits for the last finger to lift.
+    private var pendingReturnToLetters = false
 
     // Input languages; switch via the globe key (short tap cycles the enabled
     // set, long-press opens the picker). Each maps to a letters layout and an
@@ -337,6 +339,8 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 // lowercase after the accented letter (else the next char would
                 // wrongly stay uppercase).
                 if (shift == Shift.ONESHOT) { shift = Shift.NONE; applyShiftState() }
+                // The Uzbek letters ʻ and ʼ are picked from this popup.
+                if (s.length == 1 && s[0] in APOSTROPHE_KEYS) returnToLettersAfterDetour()
             }
         }
 
@@ -826,6 +830,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // popup, or the toolbar touch shield it raised would stay up when the
         // keyboard comes back (toolbar_touch_shield).
         (keyboardView as? GboardKeyboardView)?.cancelAllGestures()
+        pendingReturnToLetters = false // its finger is gone with the gestures
         super.onWindowHidden()
     }
 
@@ -1054,11 +1059,13 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             KEYCODE_SYMBOLS -> {
                 // ?123 / ABC: letters <-> symbols (from either symbol page).
                 commitComposed(ic)
+                pendingReturnToLetters = false // the user chose the page
                 layer = if (layer == Layer.LETTERS) Layer.SYMBOLS else Layer.LETTERS
                 applyLayer()
             }
             KEYCODE_SYMBOLS2 -> {
                 // #+= / 123: toggle the two symbol pages.
+                pendingReturnToLetters = false
                 layer = if (layer == Layer.SYMBOLS2) Layer.SYMBOLS else Layer.SYMBOLS2
                 applyLayer()
             }
@@ -1087,11 +1094,13 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                         ic.deleteSurroundingText(1, 0)
                         ic.commitText(". ", 1)
                         maybeAutoCap()
+                        returnToLettersAfterDetour()
                         return
                     }
                 }
                 ic.commitText(" ", 1)
                 maybeAutoCap()
+                returnToLettersAfterDetour()
             }
             else -> {
                 if (primaryCode <= 0) return
@@ -1104,6 +1113,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                     shift = Shift.NONE
                     applyShiftState()
                 }
+                if (ch in APOSTROPHE_KEYS) returnToLettersAfterDetour()
             }
         }
     }
@@ -1174,6 +1184,26 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
     private fun closeCandidateGrid() {
         candidateGrid?.visibility = View.GONE
         setKeyboardSurfaceVisible(true)
+    }
+
+    /**
+     * Back to the letters after a key that ends a trip to a symbol page: a
+     * space, an apostrophe (it sits inside a word: "o'zbek", "don't") or an
+     * accepted suggestion. While another finger is still down the switch
+     * waits for the last one to lift ([onRelease]), so a key being held is
+     * never swapped under it. The number pad of a numeric field is its own
+     * layer and stays. Mirrors KeyboardViewController.returnToLettersAfterDetour.
+     */
+    private fun returnToLettersAfterDetour() {
+        pendingReturnToLetters = false
+        if (layer != Layer.SYMBOLS && layer != Layer.SYMBOLS2) return
+        if ((keyboardView as? GboardKeyboardView)?.hasFingerDown == true) {
+            pendingReturnToLetters = true
+            return
+        }
+        layer = Layer.LETTERS
+        applyLayer()
+        applyShiftState()
     }
 
     /** Swap the visible keyboard to match the current [layer]. */
@@ -1828,6 +1858,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         ic.endBatchEdit()
         clearSuggestions()
         maybeAutoCap()
+        returnToLettersAfterDetour()
     }
 
     /** Suggestions are disabled in fields where spelling changes are unsafe. */
@@ -2930,7 +2961,10 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             runCatching { audioManager?.playSoundEffect(fx) }
         }
     }
-    override fun onRelease(primaryCode: Int) {}
+    override fun onRelease(primaryCode: Int) {
+        // The switch back to letters waited for this finger (roll-over typing).
+        if (pendingReturnToLetters) returnToLettersAfterDetour()
+    }
     override fun onText(text: CharSequence?) {
         if (text == null) return
         currentInputConnection?.commitText(text, 1)
@@ -2949,6 +2983,8 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         private val imeReqSeq = java.util.concurrent.atomic.AtomicLong(1_000_000_000L)
         // Upper bound when reading/replacing the whole field (chars).
         private const val MAX_FIELD = 100_000
+        /** The characters typed as an apostrophe, the Uzbek letters included. */
+        private const val APOSTROPHE_KEYS = "'‘’ʻʼ"
 
         // App UI languages offered in the settings picker (writes tk_ui_locale);
         // mirrors the app's l10n locales. Labels come from BubbleService.LANG_LABELS.
