@@ -332,6 +332,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         }
         (kv as? GboardKeyboardView)?.onAccent = { s ->
             currentInputConnection?.let { ic ->
+                val hadOneShot = shift == Shift.ONESHOT
                 clearUndo()            // a manual edit invalidates the undo snapshot
                 commitComposed(ic)
                 ic.commitText(s, 1)
@@ -339,6 +340,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 // lowercase after the accented letter (else the next char would
                 // wrongly stay uppercase).
                 if (shift == Shift.ONESHOT) { shift = Shift.NONE; applyShiftState() }
+                if (hadOneShot && AutoCap.isOpener(s)) maybeAutoCap()
                 // The Uzbek letters ʻ and ʼ are picked from this popup.
                 if (s.length == 1 && s[0] in APOSTROPHE_KEYS) returnToLettersAfterDetour()
             }
@@ -1107,12 +1109,17 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
                 val ch = primaryCode.toChar().let {
                     if (isShifted) it.uppercaseChar() else it.lowercaseChar()
                 }
+                val hadOneShot = shift == Shift.ONESHOT
                 handleChar(ic, ch)
                 // One-shot shift falls back to lowercase after a single letter.
                 if (shift == Shift.ONESHOT) {
                     shift = Shift.NONE
                     applyShiftState()
                 }
+                // An opening quote or bracket at a sentence start used up the
+                // capital: the sentence still starts after it. Only when one
+                // was armed, so a capital the user switched off stays off.
+                if (hadOneShot && ch in AutoCap.OPENERS) maybeAutoCap()
                 if (ch in APOSTROPHE_KEYS) returnToLettersAfterDetour()
             }
         }
@@ -2886,19 +2893,10 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
             v != InputType.TYPE_TEXT_VARIATION_URI
     }
 
-    /** True at a sentence boundary: empty field, or caret right after ". ", "! ",
-     *  "? " or a newline. Caret must be at a word start (preceding char a space
-     *  or newline) so mid-word typing never re-capitalizes. */
+    /** True when the caret sits at a sentence start; the rule is [AutoCap.isSentenceStart]. */
     private fun shouldCapNext(ic: android.view.inputmethod.InputConnection): Boolean {
-        val before = ic.getTextBeforeCursor(4, 0) ?: return true
-        if (before.isEmpty()) return true
-        val last = before.last()
-        if (last == '\n') return true
-        if (last != ' ') return false // mid-word: don't capitalize
-        val trimmed = before.trimEnd(' ')
-        if (trimmed.isEmpty()) return true // only spaces back to the start
-        val c = trimmed.last()
-        return c == '.' || c == '!' || c == '?' || c == '\n'
+        val before = ic.getTextBeforeCursor(AutoCap.LOOKBEHIND, 0) ?: return true
+        return AutoCap.isSentenceStart(before, truncated = before.length >= AutoCap.LOOKBEHIND)
     }
 
     /** Top letter row long-press -> its corner number; null for other keys. */

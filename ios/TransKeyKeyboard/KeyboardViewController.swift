@@ -204,6 +204,9 @@ class KeyboardViewController: UIInputViewController {
     /// Number pad key currently held down (drawn gray, like the system pad).
     private weak var numpadPressedKey: KeyButton?
     private var shiftState: ShiftState = .off
+    /// The automatic capital was used up by an opening quote or bracket and
+    /// is still owed to the letter after it (see `AutoCap`).
+    private var capitalOwed = false
     private var lastShiftTap = Date.distantPast
     private var lastSpaceTap = Date.distantPast
 
@@ -2060,6 +2063,9 @@ class KeyboardViewController: UIInputViewController {
                 st.returnLayer = layer
                 layer = .letters
                 rebuildKeys()
+                // The capital is only armed on the letters: give back the one
+                // an opening quote typed on the other layers used up.
+                if capitalOwed { maybeAutoShift() }
                 st.key = nil
             case .space:
                 st.spacePanX = p.x
@@ -2145,13 +2151,14 @@ class KeyboardViewController: UIInputViewController {
                 if let rl = st.returnLayer, layer != rl {
                     layer = rl
                     rebuildKeys()
+                    if capitalOwed { maybeAutoShift() }
                 }
                 // An apostrophe sits inside a word ("o'zbek", "don't"): the
                 // next key is a letter.
                 if Self.apostropheKeys.contains(ch) { returnToLettersAfterDetour() }
             case .space:
                 handleSpace()
-                returnToLettersAfterDetour()
+                returnToLettersAfterDetour(afterSpace: true)
             case .ret:
                 handleReturn()
             case .globe:
@@ -2363,6 +2370,7 @@ class KeyboardViewController: UIInputViewController {
     private func insertSelectedVariant() {
         guard variantSelectedIndex < variantOptions.count else { return }
         let v = variantOptions[variantSelectedIndex]
+        let hadOneShot = shiftState == .oneShot
         commitComposing()
         noteInternalEdit()
         textDocumentProxy.insertText(v)
@@ -2370,6 +2378,8 @@ class KeyboardViewController: UIInputViewController {
             shiftState = .off
             shiftDidChange()
         }
+        capitalOwed = hadOneShot && AutoCap.isOpener(v)
+        if capitalOwed { maybeAutoShift() }
         updateSuggestionBar()
     }
 
@@ -2383,6 +2393,7 @@ class KeyboardViewController: UIInputViewController {
     // MARK: - Key actions
 
     private func handleCharacter(_ ch: String) {
+        let hadOneShot = shiftState == .oneShot
         let isLetter = layer == .letters
         var out = ch
         if isLetter && shiftState != .off && currentLayout.shiftRows == nil {
@@ -2422,6 +2433,12 @@ class KeyboardViewController: UIInputViewController {
             shiftState = .off
             shiftDidChange()
         }
+        // An opening quote or bracket at a sentence start used up the
+        // capital: the sentence still starts after it. Only when one was
+        // armed, so a capital the user switched off stays off. On another
+        // layer it is owed until the letters come back.
+        capitalOwed = hadOneShot && AutoCap.isOpener(out)
+        if capitalOwed { maybeAutoShift() }
         updateSuggestionBar()
     }
 
@@ -2502,14 +2519,17 @@ class KeyboardViewController: UIInputViewController {
     /// changes while another finger is still down (it holds a key of the
     /// current layer, or the 123 key itself), nor under the emoji panel,
     /// which a rebuild would close.
-    private func returnToLettersAfterDetour() {
+    private func returnToLettersAfterDetour(afterSpace: Bool = false) {
         guard layer == .numbers || layer == .symbols,
               Self.numericLayer(for: fieldKeyboardType) == nil,
               touchStates.isEmpty, emojiPanel == nil else { return }
         layer = .letters
         rebuildKeys()
-        // The key that brought us here ran its own check on the old layer.
-        maybeAutoShift()
+        // The capital is only armed on the letters, so the key that brought
+        // us here could not arm it. After a space this is the usual check.
+        // After an apostrophe only a capital it used up comes back: one the
+        // user switched off stays off.
+        if afterSpace || capitalOwed { maybeAutoShift() }
     }
 
     /// The characters typed as an apostrophe, the Uzbek letters included.
@@ -2896,16 +2916,7 @@ class KeyboardViewController: UIInputViewController {
         // ja/zh ride the QWERTY layout but type CJK - no sentence caps.
         guard !isJa, !isZh else { return }
         guard textDocumentProxy.autocapitalizationType == .sentences else { return }
-        let before = textDocumentProxy.documentContextBeforeInput ?? ""
-        let shouldCap: Bool
-        if before.isEmpty || before.hasSuffix("\n") {
-            shouldCap = true
-        } else if before.hasSuffix(". ") || before.hasSuffix("! ") || before.hasSuffix("? ") {
-            shouldCap = true
-        } else {
-            shouldCap = false
-        }
-        if shouldCap {
+        if AutoCap.isSentenceStart(textDocumentProxy.documentContextBeforeInput ?? "") {
             shiftState = .oneShot
             styleAllKeys()
         }
