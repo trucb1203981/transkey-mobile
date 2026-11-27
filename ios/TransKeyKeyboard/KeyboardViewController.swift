@@ -2287,6 +2287,26 @@ class KeyboardViewController: UIInputViewController {
         "ا": ["ا", "أ", "إ", "آ", "ٱ"],
     ]
 
+    /// Uzbek (Latin) sets, used instead of `variantMap` while typing Uzbek.
+    /// The revised alphabet (law O'RQ-1184, in force 2027-04-22) writes
+    /// ö ğ ş ç as single letters; the legacy spelling oʻ gʻ stays next to
+    /// them because both remain valid during the transition. The tutuq
+    /// belgisi ʼ (U+02BC) has no key of its own, so it sits on the period and
+    /// the apostrophe.
+    private static let uzbekVariantMap: [String: [String]] = [
+        "o": ["o", "ö", "oʻ"],
+        "g": ["g", "ğ", "gʻ"],
+        "s": ["s", "ş"],
+        "c": ["c", "ç"],
+        ".": [".", "ʼ", "…"],
+        "'": ["'", "ʼ", "ʻ", "‘", "’", "`"],
+    ]
+
+    private func variants(for ch: String) -> [String]? {
+        if inputLang == "uz", let uz = Self.uzbekVariantMap[ch] { return uz }
+        return Self.variantMap[ch]
+    }
+
     private func showVariantPopup(for key: KeyButton) {
         guard case .char(let ch) = key.keyType, let baseVariants = variants(for: ch) else { return }
         dismissVariantPopup()
@@ -2350,26 +2370,6 @@ class KeyboardViewController: UIInputViewController {
             shiftState = .off
             shiftDidChange()
         }
-    /// Uzbek (Latin) sets, used instead of `variantMap` while typing Uzbek.
-    /// The revised alphabet (law O'RQ-1184, in force 2027-04-22) writes
-    /// ö ğ ş ç as single letters; the legacy spelling oʻ gʻ stays next to
-    /// them because both remain valid during the transition. The tutuq
-    /// belgisi ʼ (U+02BC) has no key of its own, so it sits on the period and
-    /// the apostrophe.
-    private static let uzbekVariantMap: [String: [String]] = [
-        "o": ["o", "ö", "oʻ"],
-        "g": ["g", "ğ", "gʻ"],
-        "s": ["s", "ş"],
-        "c": ["c", "ç"],
-        ".": [".", "ʼ", "…"],
-        "'": ["'", "ʼ", "ʻ", "‘", "’", "`"],
-    ]
-
-    private func variants(for ch: String) -> [String]? {
-        if inputLang == "uz", let uz = Self.uzbekVariantMap[ch] { return uz }
-        return Self.variantMap[ch]
-    }
-
         updateSuggestionBar()
     }
 
