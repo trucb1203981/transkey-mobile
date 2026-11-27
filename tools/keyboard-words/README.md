@@ -42,29 +42,39 @@ done
 
 ## Tiếng Uzbek (`build_uzbek_word_list.py`)
 
-wordfreq không có dữ liệu tiếng Uzbek, nên `words_uz.txt` được đếm trực tiếp từ một kho câu, theo cách viết chữ Latinh hiện nay (`oʻ`, `gʻ` dùng ký tự `ʻ` U+02BB, dấu ngắt `ʼ` U+02BC).
+wordfreq không có dữ liệu tiếng Uzbek, nên `words_uz.txt` được đếm trực tiếp từ ba kho câu (một kho văn viết, hai kho văn nói), theo cách viết chữ Latinh hiện nay (`oʻ`, `gʻ` dùng ký tự `ʻ` U+02BB, dấu ngắt `ʼ` U+02BC).
 
 | Nguồn | Dùng để | Giấy phép |
 |---|---|---|
 | [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/en/download/Uzbek), `uzb_community_2017` (câu lấy từ Wikipedia tiếng Uzbek) | Đếm tần suất từ | CC BY 4.0 (văn bản gốc Wikipedia: CC BY-SA) |
+| [Mozilla Common Voice](https://github.com/common-voice/common-voice), `server/data/uz/sentence-collector.txt` | Tần suất từ trong văn nói (lời thoại, tục ngữ, tin tức) | CC0 |
+| [Uzbek Speech Corpus (USC)](https://issai.nu.edu.kz/uzbek-asr/) của ISSAI và TUIT, chỉ lấy lời chép | Tần suất từ trong văn nói | CC BY 4.0 (trang Hugging Face của ISSAI ghi MIT, nhưng trang tải chính thức, kho mã và bài báo đều ghi CC BY 4.0) |
 | [uzbek-net/uz-hunspell](https://github.com/uzbek-net/uz-hunspell) (`uz_UZ`) | Loại từ viết sai, chỉ dùng lúc tạo danh sách | GPL-3.0 |
 
-Từ điển hunspell không được đóng gói vào ứng dụng. Ghi nguồn kho Leipzig đã có trong `_registerDictionaryLicenses`.
+Từ điển hunspell không được đóng gói vào ứng dụng. Ghi nguồn ba kho câu nằm trong `_registerDictionaryLicenses`; ISSAI yêu cầu sản phẩm thương mại ghi đúng nguyên văn câu "Our product uses ISSAI and TUIT Uzbek Speech Corpus ...", đừng sửa câu đó.
 
 ```sh
-python3 -m venv /tmp/wfenv && /tmp/wfenv/bin/pip install spylls
+python3 -m venv /tmp/wfenv && /tmp/wfenv/bin/pip install spylls duckdb
 curl -O https://downloads.wortschatz-leipzig.de/corpora/uzb_community_2017.tar.gz
 tar -xzf uzb_community_2017.tar.gz uzb_community_2017/uzb_community_2017-sentences.txt
+curl -fLO https://raw.githubusercontent.com/common-voice/common-voice/154dda177b3c45db8423b4f970bd131490b224b1/server/data/uz/sentence-collector.txt
+/tmp/wfenv/bin/python tools/keyboard-words/fetch_usc_text.py usc_text.txt
 mkdir -p hunspell && B=https://raw.githubusercontent.com/uzbek-net/uz-hunspell/master
 for ext in dic aff; do curl -s -o "hunspell/uz_UZ.$ext" "$B/uz_UZ.$ext"; done
 /tmp/wfenv/bin/python tools/keyboard-words/build_uzbek_word_list.py \
   --sentences uzb_community_2017/uzb_community_2017-sentences.txt \
+  --common-voice sentence-collector.txt \
+  --usc usc_text.txt \
   --hunspell hunspell/uz_UZ
 ```
+
+`fetch_usc_text.py` chỉ đọc cột lời chép (khoảng 5 MB), không tải 9,5 GB âm thanh. ISSAI chỉ phát hành một gói nén kèm âm thanh, nên script đọc từ bản sao cùng dữ liệu trên Hugging Face (`murodbek/uzbek-speech-corpus`, cũng ghi CC BY 4.0), ghim ở một phiên bản cố định. Tệp Common Voice cũng ghim theo một commit. Cả hai script dừng với lỗi khi một kho tải về thiếu, để danh sách trong ứng dụng không bị ghi đè bằng thứ hạng sai.
+
+Cách trộn: điểm của một từ = một nửa tỉ lệ của nó trong Wikipedia + một nửa tỉ lệ trong văn nói (`SPOKEN_SHARE = 0.5`). Tỉ lệ trong văn nói lấy số NHỎ hơn giữa Common Voice và USC: mỗi kho trích rất dài vài cuốn tiểu thuyết, lấy số nhỏ hơn thì tên nhân vật (`Asadbek`, `Zelixon`) không chen lên trên từ thường ngày. Lời chép USC toàn chữ thường nên không tham gia quyết định viết hoa. Thử tỉ lệ khác bằng `--spoken-share 0.7 --out /tmp/thu.txt` (không ghi đè danh sách trong ứng dụng).
 
 Quy tắc riêng:
 
 - Mọi kiểu dấu nháy người ta gõ (`'`, `‘`, `’`, `` ` ``, `´`) được đưa về `ʻ` sau `o`/`g` và `ʼ` ở chỗ khác.
 - Câu trùng nhau (sau khi che chữ số) chỉ tính một lần, vì Wikipedia tiếng Uzbek có rất nhiều bài do máy tạo theo mẫu.
 - Một từ được viết hoa khi dạng viết hoa chiếm đa số ở vị trí không đứng đầu câu (`Oʻzbekiston`, `Toshkent`).
-- Hạn chế đã biết: kho câu là văn bách khoa năm 2017 nên thiên về địa danh và từ trang trọng, thiếu từ trò chuyện hằng ngày. Muốn tốt hơn cần một kho văn nói có giấy phép rõ ràng.
+- Hạn chế đã biết: hai kho văn nói là câu để đọc thu âm (nhiều lời thoại tiểu thuyết và tục ngữ), chưa phải tin nhắn thật, nên vẫn thiếu vài câu chào hỏi kiểu chat (`qalaysiz`). Chưa tìm được kho tin nhắn tiếng Uzbek nào có giấy phép rõ ràng.

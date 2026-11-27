@@ -52,7 +52,9 @@ final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 /// Credit the bundled offline keyboard dictionaries in the app's license page
 /// (shown via showLicensePage). EDRDG requires the acknowledgement statement
-/// below; CC-CEDICT is CC-BY-SA 4.0; jieba is MIT.
+/// below; CC-CEDICT is CC-BY-SA 4.0; jieba is MIT. ISSAI asks commercial
+/// products to carry the "Our product uses ISSAI and TUIT Uzbek Speech
+/// Corpus ..." sentence as written: do not reword it.
 void _registerDictionaryLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
@@ -76,7 +78,11 @@ void _registerDictionaryLicenses() {
       'Uzbek word suggestions use a word list counted from the Leipzig Corpora '
       'Collection corpus uzb_community_2017 (CC BY 4.0), whose text comes from '
       'Uzbek Wikipedia (CC BY-SA). '
-      'See https://wortschatz.uni-leipzig.de/en/download',
+      'See https://wortschatz.uni-leipzig.de/en/download\n\n'
+      'The Uzbek word list also counts words from the Mozilla Common Voice '
+      'sentence collection (CC0). Our product uses ISSAI and TUIT Uzbek Speech '
+      'Corpus (https://doi.org/10.48342/drss-8q87), which is available under a '
+      'Creative Commons Attribution 4.0 International License.',
     );
   });
 }
