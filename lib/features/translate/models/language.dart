@@ -37,6 +37,7 @@ const kSupportedLanguages = <Language>[
   Language(code: 'it', nativeName: 'Italiano', name: 'Italian'),
   Language(code: 'ar', nativeName: 'العربية', name: 'Arabic'),
   Language(code: 'hi', nativeName: 'हिन्दी', name: 'Hindi'),
+  Language(code: 'uz', nativeName: 'Oʻzbek', name: 'Uzbek'),
 ];
 
 // Live catalog populated from /features. Defaults to empty so the picker

@@ -13,6 +13,14 @@ void main() {
     expect(languageByCode('zh-TW').nativeName, '繁體中文');
   });
 
+  test('first launch offers Uzbek before the live catalog loads', () {
+    setDynamicLanguageCatalog([]);
+    final codes = supportedLanguages.map((language) => language.code).toList();
+    expect(codes, contains('uz'));
+    expect(languageByCode('uz').name, 'Uzbek');
+    expect(languageByCode('uz').nativeName, 'Oʻzbek');
+  });
+
   test('old live catalog labels and distant entries become explicit neighbors',
       () {
     const original = [

@@ -30,6 +30,7 @@ final class LanguagePairPickerView: UIView, UITableViewDataSource, UITableViewDe
         ("ko", "한국어"), ("fr", "Français"), ("es", "Español"), ("de", "Deutsch"),
         ("ru", "Русский"), ("th", "ไทย"), ("id", "Bahasa Indonesia"),
         ("pt", "Português"), ("it", "Italiano"), ("ar", "العربية"), ("hi", "हिन्दी"),
+        ("uz", "Oʻzbek"),
     ]
 
     /// Effective list: the server catalog mirrored into the App Group
