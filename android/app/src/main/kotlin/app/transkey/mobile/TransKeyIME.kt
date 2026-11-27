@@ -618,9 +618,13 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         val langTag = VoiceRecognitionHelper.resolveLanguageTag(voiceLang) ?: "en-US"
         voiceHelper?.destroy()
         voiceHelper = VoiceRecognitionHelper(this, langTag, VoiceCallbacks())
-        voiceHelper?.start()
+        // Mark listening BEFORE start(): start() reports "no speech service"
+        // (or a refused startListening) synchronously through onError, which
+        // clears this state. Set afterwards, it overwrote that and left the
+        // mic red with nothing listening.
         isListening = true
         suggestionStrip?.setMicListening(true) // mic turns red while listening
+        voiceHelper?.start()
     }
 
     // ── Voice recognition language (shared with the bubble: tk_voice_lang) ──
