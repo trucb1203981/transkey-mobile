@@ -303,6 +303,14 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         (kv as? GboardKeyboardView)?.accentProvider = { code, shifted ->
             accentLabelsFor(code, shifted)
         }
+        // Uzbek: on a letter the first variant (ö ğ ş ç) opens under the finger,
+        // so long-press and release types the new letter and a tap types the
+        // base. On punctuation the base stays under the finger, so holding the
+        // period a little long still types a period; slide right for ʼ. Other
+        // languages return null: row centred on the key, base pre-selected.
+        (kv as? GboardKeyboardView)?.accentAnchorProvider = { code ->
+            if (mode != Mode.UZ) null else if (code.toChar().isLetter()) 1 else 0
+        }
         (kv as? GboardKeyboardView)?.onAccent = { s ->
             currentInputConnection?.let { ic ->
                 clearUndo()            // a manual edit invalidates the undo snapshot
@@ -473,11 +481,12 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         if (mode == Mode.UZ) {
             val base = code.toChar().lowercaseChar()
             val variants = UZBEK_ACCENT_MAP[base] ?: return null
-            // No corner number here, unlike the European popups: the view
-            // centres the row on the key (clamped at the screen edge), and with
-            // exactly [o, ö, oʻ] the cell under the finger on the 'o' key is ö
-            // in both cases. A fourth cell ("9") shifted oʻ under the finger,
-            // so the slightest move typed the legacy spelling.
+            // No corner number here, unlike the European popups: a fourth cell
+            // ("9") only lengthens the row. Unlike the other modes, index 0 is
+            // not what a release without sliding types on a letter: the view
+            // puts cell 1, the new letter, under the finger
+            // (accentAnchorProvider), the base on its left and the legacy
+            // spelling on its right.
             return (listOf(base.toString()) + variants)
                 .map { if (shifted) it.uppercase() else it }
                 .toTypedArray()

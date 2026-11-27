@@ -237,6 +237,16 @@ class GboardKeyboardView : KeyboardView {
      */
     var accentProvider: ((Int, Boolean) -> Array<String>?)? = null
     var onAccent: ((String) -> Unit)? = null
+    /**
+     * Which popup cell sits under the finger when the popup opens, for the
+     * pressed key code. Null (no provider, or the provider returns null) keeps
+     * the European behaviour: the row is centred on the key and starts on the
+     * base letter. An index centres THAT cell on the key, so a two-cell row does
+     * not put the cell boundary under the finger. Uzbek uses 1 (the first
+     * variant) on letters and 0 (the base) on punctuation.
+     */
+    var accentAnchorProvider: ((Int) -> Int?)? = null
+    private var accentAnchor = -1 // -1 = row centred on the key
     private var accentPointerId = -1
     private var accentKey: Keyboard.Key? = null
     private var accentLabels: Array<String>? = null
@@ -253,7 +263,11 @@ class GboardKeyboardView : KeyboardView {
             accentPointerId = longPressId
             accentKey = k
             accentLabels = labels
-            accentIndex = 0
+            accentAnchor = accentAnchorProvider?.invoke(code)?.coerceIn(0, labels.size - 1) ?: -1
+            // Start on the cell that is really under the key: the anchor cell,
+            // unless the row was clamped at a screen edge and shifted.
+            accentIndex = if (accentAnchor < 0) 0
+            else visualRects[k]?.let { accentIndexFor(it.centerX()) } ?: accentAnchor
             longPressFired = true
             invalidate()
             return@Runnable
@@ -690,11 +704,13 @@ class GboardKeyboardView : KeyboardView {
 
     private fun clearAccent() {
         accentPointerId = -1; accentKey = null; accentLabels = null; accentIndex = 0
+        accentAnchor = -1
     }
 
     /**
      * Accent popup geometry: [startX, top, cellW, cellH]. A horizontal row of
-     * `labels.size` cells, key-width each, centred over the key and clamped into
+     * `labels.size` cells, key-width each, centred over the key (or, with an
+     * anchor cell, placed so that cell is centred on the key) and clamped into
      * the view; placed above the key, or below it when the key is in the top row.
      */
     private fun accentGeom(): FloatArray? {
@@ -702,8 +718,7 @@ class GboardKeyboardView : KeyboardView {
         val labels = accentLabels ?: return null
         val r = visualRects[key] ?: return null
         val cellW = r.width(); val cellH = r.height()
-        val total = labels.size * cellW
-        val startX = (r.centerX() - total / 2f).coerceIn(0f, (width - total).coerceAtLeast(0f))
+        val startX = accentRowStartX(r.centerX(), cellW, labels.size, accentAnchor, width.toFloat())
         var top = r.top - cellH - dp(6f)
         if (top < 0f) top = r.bottom + dp(6f) // top row: drop the popup below
         return floatArrayOf(startX, top, cellW, cellH)
@@ -713,7 +728,7 @@ class GboardKeyboardView : KeyboardView {
     private fun accentIndexFor(px: Float): Int {
         val n = accentLabels?.size ?: return accentIndex
         val g = accentGeom() ?: return accentIndex
-        return (((px - g[0]) / g[2]).toInt()).coerceIn(0, n - 1)
+        return accentCellAt(px, g[0], g[2], n)
     }
 
     /** Flick direction from the drag delta: 0=center,1=left,2=up,3=right,4=down. */
@@ -975,3 +990,21 @@ class GboardKeyboardView : KeyboardView {
         c.drawArc(rectF, 20f, 140f, false, iconStroke)
     }
 }
+
+/**
+ * Left edge of the long-press popup row. [anchor] < 0 centres the whole row on
+ * the key; otherwise cell [anchor] is centred on the key. Either way the row is
+ * clamped into the view, so near an edge the cell under the key may differ.
+ */
+internal fun accentRowStartX(
+    keyCenterX: Float, cellW: Float, cells: Int, anchor: Int, viewWidth: Float,
+): Float {
+    val total = cells * cellW
+    val wanted = if (anchor >= 0) keyCenterX - (anchor + 0.5f) * cellW
+    else keyCenterX - total / 2f
+    return wanted.coerceIn(0f, (viewWidth - total).coerceAtLeast(0f))
+}
+
+/** The popup cell under horizontal position [px] for a row starting at [startX]. */
+internal fun accentCellAt(px: Float, startX: Float, cellW: Float, cells: Int): Int =
+    (((px - startX) / cellW).toInt()).coerceIn(0, cells - 1)
