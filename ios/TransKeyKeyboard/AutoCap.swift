@@ -28,6 +28,28 @@ enum AutoCap {
         return end == "." || end == "!" || end == "?" || end.isNewline
     }
 
+    /// The same question asked of a text proxy, which may report nothing
+    /// before the caret (`before` nil or empty). That happens in an empty
+    /// field and at the very start of the text, but some hosts also report
+    /// nothing for a moment while the field holds text. So "nothing before"
+    /// counts as a sentence start only when something else says so:
+    /// - `knownStart`: the keyboard itself just typed a line break or ". ";
+    /// - the field is empty;
+    /// - a selection is about to be replaced (select all, then type);
+    /// - text is reported after the caret, so the caret is at its start.
+    /// With text in the field and nothing reported anywhere the position is
+    /// unknown, and a capital in the middle of a sentence is worse than a
+    /// missing one. Text that IS reported always wins over `knownStart`: in
+    /// a single-line field the return key inserts nothing.
+    static func isSentenceStart(
+        before: String?, after: String?, selected: String?, hasText: Bool, knownStart: Bool
+    ) -> Bool {
+        if let before, !before.isEmpty { return isSentenceStart(before) }
+        if knownStart || !hasText { return true }
+        if !(selected ?? "").isEmpty { return true }
+        return !(after ?? "").isEmpty
+    }
+
     /// True when `typed`, the text one key just inserted, is one opener.
     static func isOpener(_ typed: String) -> Bool {
         typed.count == 1 && openers.contains(typed[typed.startIndex])

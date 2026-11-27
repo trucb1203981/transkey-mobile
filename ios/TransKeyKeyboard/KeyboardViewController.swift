@@ -2596,7 +2596,7 @@ class KeyboardViewController: UIInputViewController {
                 let cjk = isZh || isJa
                 textDocumentProxy.insertText(cjk ? "。" : ". ")
                 lastSpaceTap = .distantPast
-                maybeAutoShift()
+                maybeAutoShift(knownStart: !cjk)
                 updateSuggestionBar()
                 return
             }
@@ -2621,7 +2621,7 @@ class KeyboardViewController: UIInputViewController {
         commitComposing()
         noteInternalEdit()
         textDocumentProxy.insertText("\n")
-        maybeAutoShift()
+        maybeAutoShift(knownStart: true)
         updateSuggestionBar()
     }
 
@@ -2931,10 +2931,20 @@ class KeyboardViewController: UIInputViewController {
     /// One-shot shift at a sentence start, like the system keyboard. Gated on
     /// the field asking for sentence capitalization, and only for layouts
     /// where shift means case (Latin, Cyrillic) - never Thai/Korean/Arabic.
-    private func maybeAutoShift() {
+    /// `knownStart`: the keyboard itself just typed a line break or ". ", so
+    /// the caret is at a sentence start even when the host reports nothing
+    /// before it. Reported text still wins (see AutoCap).
+    private func maybeAutoShift(knownStart: Bool = false) {
         guard layer == .letters, shiftState == .off, shiftMeansCase else { return }
         guard textDocumentProxy.autocapitalizationType == .sentences else { return }
-        if AutoCap.isSentenceStart(textDocumentProxy.documentContextBeforeInput ?? "") {
+        let proxy = textDocumentProxy
+        if AutoCap.isSentenceStart(
+            before: proxy.documentContextBeforeInput,
+            after: proxy.documentContextAfterInput,
+            selected: proxy.selectedText,
+            hasText: proxy.hasText,
+            knownStart: knownStart
+        ) {
             shiftState = .oneShot
             styleAllKeys()
         }
