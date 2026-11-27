@@ -5,11 +5,15 @@
      panel extends to the screen edge. transkey_kb_panel_premium is now the
      baseline for ALL users (TransKeyIME.applyPremiumChrome re-applies it on
      each onStartInput; this is just the pre-first-call default so there's no
-     flash of the old flat panel before that runs). -->
+     flash of the old flat panel before that runs).
+     clipChildren=false lets the keyboard view draw the long-press popup of a
+     top-row key above its own top edge, over the toolbar (the keyboard view is
+     the later child, so it draws on top). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:clipChildren="false"
     android:background="@drawable/transkey_kb_panel_premium"
     android:paddingLeft="0dp"
     android:paddingRight="0dp"

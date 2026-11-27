@@ -49,6 +49,36 @@ class AccentPopupGeometryTest {
         assertEquals(0, cellUnder(50f, keyCenter = 50f, cells = 2, anchor = 1))
     }
 
+    @Test fun lowerRowsPutThePopupJustAboveTheKey() {
+        assertEquals(94f, accentRowTop(200f, 300f, cellH = 100f, gap = 6f, roomAbove = 130f), 0f)
+    }
+
+    @Test fun topRowPopupGoesAboveTheViewWhenTheToolbarGivesRoom() {
+        // Key starts 4 px below the view's top; the toolbar above is 130 px.
+        assertEquals(-102f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 130f), 0f)
+    }
+
+    @Test fun topRowPopupIsPushedDownToTheLimitWhenRoomIsSlightlyShort() {
+        // 90 px of room: the row sits at the limit and covers 6 px of the key.
+        assertEquals(-90f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 90f), 0f)
+    }
+
+    @Test fun topRowPopupDropsBelowTheKeyWhenThereIsNoRoomAbove() {
+        assertEquals(110f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 0f), 0f)
+        assertEquals(110f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 40f), 0f)
+    }
+
+    @Test fun topRowPopupCoversAtMostAQuarterOfTheKey() {
+        // Key top 4, cell 100: the row may end at 29 at the lowest, so it needs
+        // 71 px of room. One pixel less and it drops below the key.
+        assertEquals(-71f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 71f), 0f)
+        assertEquals(110f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = 70f), 0f)
+    }
+
+    @Test fun negativeRoomIsTreatedAsNoRoom() {
+        assertEquals(110f, accentRowTop(4f, 104f, cellH = 100f, gap = 6f, roomAbove = -5f), 0f)
+    }
+
     @Test fun rowClampedAtTheRightEdgeStaysInsideTheView() {
         val start = accentRowStartX(950f, cellW, 3, 0, viewW)
         assertEquals(700f, start, 0f)

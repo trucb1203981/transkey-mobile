@@ -710,8 +710,10 @@ class GboardKeyboardView : KeyboardView {
     /**
      * Accent popup geometry: [startX, top, cellW, cellH]. A horizontal row of
      * `labels.size` cells, key-width each, centred over the key (or, with an
-     * anchor cell, placed so that cell is centred on the key) and clamped into
-     * the view; placed above the key, or below it when the key is in the top row.
+     * anchor cell, placed so that cell is centred on the key) and clamped
+     * horizontally into the view; placed above the key. For the top key row that is above this
+     * view's own top edge, over the toolbar: the parent does not clip its
+     * children (transkey_ime_view.xml), and [getTop] is the room it gives.
      */
     private fun accentGeom(): FloatArray? {
         val key = accentKey ?: return null
@@ -719,9 +721,13 @@ class GboardKeyboardView : KeyboardView {
         val r = visualRects[key] ?: return null
         val cellW = r.width(); val cellH = r.height()
         val startX = accentRowStartX(r.centerX(), cellW, labels.size, accentAnchor, width.toFloat())
-        var top = r.top - cellH - dp(6f)
-        if (top < 0f) top = r.bottom + dp(6f) // top row: drop the popup below
-        return floatArrayOf(startX, top, cellW, cellH)
+        // Drawing above the view relies on the hardware renderer redrawing the
+        // whole frame. A software-rendered window only repaints this view's
+        // own bounds on invalidate(), so the row would be missing or leave a
+        // trail over the toolbar: give it no room there and it drops below.
+        val room = if (isHardwareAccelerated) this.top.toFloat() else 0f
+        val rowTop = accentRowTop(r.top, r.bottom, cellH, dp(6f), roomAbove = room)
+        return floatArrayOf(startX, rowTop, cellW, cellH)
     }
 
     /** Map a horizontal touch position to the accent cell index. */
@@ -866,13 +872,20 @@ class GboardKeyboardView : KeyboardView {
     }
 
     /**
-     * While an accent key is held, show its variants in a row above (or below, for
-     * the top key row) the key and highlight the one the current slide would commit.
+     * While an accent key is held, show its variants in a row above the key (see
+     * [accentRowTop] for the top key row) and highlight the one the current slide
+     * would commit.
      */
     private fun drawAccentPreview(canvas: Canvas) {
         val labels = accentLabels ?: return
         val g = accentGeom() ?: return
         val startX = g[0]; val top = g[1]; val cellW = g[2]; val cellH = g[3]
+        // One plate behind the whole row, so whatever is underneath (the
+        // toolbar for a top-row key, other keys elsewhere) does not show
+        // through the gaps between the cells.
+        rectF.set(startX, top, startX + labels.size * cellW, top + cellH)
+        flickBgPaint.color = colFlickCell
+        canvas.drawRoundRect(rectF, radius, radius, flickBgPaint)
         for (i in labels.indices) {
             val left = startX + i * cellW
             rectF.set(left + dp(1f), top + dp(1f), left + cellW - dp(1f), top + cellH - dp(1f))
@@ -1003,6 +1016,24 @@ internal fun accentRowStartX(
     val wanted = if (anchor >= 0) keyCenterX - (anchor + 0.5f) * cellW
     else keyCenterX - total / 2f
     return wanted.coerceIn(0f, (viewWidth - total).coerceAtLeast(0f))
+}
+
+/**
+ * Top edge of the long-press popup row, in the keyboard view's coordinates
+ * (negative = above the view, over the toolbar). The row goes above the key so
+ * the finger does not hide it. [roomAbove] is how far above the view it may
+ * draw. When the row does not fit with its [gap], it is pushed down to the
+ * limit as long as it covers at most a quarter of the key; only when there is
+ * less room than that (no toolbar) does it drop below the key.
+ */
+internal fun accentRowTop(
+    keyTop: Float, keyBottom: Float, cellH: Float, gap: Float, roomAbove: Float,
+): Float {
+    val wanted = keyTop - cellH - gap
+    val limit = -roomAbove.coerceAtLeast(0f)
+    if (wanted >= limit) return wanted
+    if (limit + cellH <= keyTop + cellH * 0.25f) return limit
+    return keyBottom + gap
 }
 
 /** The popup cell under horizontal position [px] for a row starting at [startX]. */
