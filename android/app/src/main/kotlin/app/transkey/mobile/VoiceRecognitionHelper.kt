@@ -41,8 +41,18 @@ class VoiceRecognitionHelper(
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var disposed = false
     @Volatile private var finalDelivered = false
+    // Bumped whenever a recognizer is started or dropped. A listener only acts
+    // while its own number is current, so a recognizer that was replaced or
+    // released cannot report into the session that followed it.
+    private var session = 0
+    private var earlyRetries = 0
 
     fun start() {
+        earlyRetries = 0
+        startSession()
+    }
+
+    private fun startSession() {
         // Reset disposal flags so the same helper instance can be
         // re-`start()`ed in place (used by the picker's tap-mic-to-retry
         // path after an error). Each start() spawns a fresh
@@ -55,6 +65,8 @@ class VoiceRecognitionHelper(
             callbacks.onError(context.getString(R.string.bubble_voice_unsupported))
             return
         }
+        releaseRecognizer()
+        val id = ++session
         val sr = SpeechRecognizer.createSpeechRecognizer(context)
         recognizer = sr
         Log.w(TAG, "start() lang=$languageTag available=true")
@@ -62,7 +74,10 @@ class VoiceRecognitionHelper(
             private var maxRms = Float.NEGATIVE_INFINITY
             private var rmsSamples = 0
             private var rmsSum = 0f
+            private var ready = false
             override fun onReadyForSpeech(params: Bundle?) {
+                if (id != session) return
+                ready = true
                 Log.w(TAG, "onReadyForSpeech")
                 if (!disposed) callbacks.onReady()
             }
@@ -85,6 +100,7 @@ class VoiceRecognitionHelper(
                 Log.w(TAG, "onEndOfSpeech (samples=$rmsSamples max=$maxRms)")
             }
             override fun onPartialResults(partialResults: Bundle?) {
+                if (id != session) return
                 val text = pickBest(partialResults)
                 Log.w(TAG, "onPartialResults='${text ?: "(null)"}'")
                 if (!disposed && !text.isNullOrBlank()) {
@@ -92,11 +108,32 @@ class VoiceRecognitionHelper(
                 }
             }
             override fun onResults(results: Bundle?) {
+                if (id != session) return
                 val text = pickBest(results)
                 Log.w(TAG, "onResults='${text ?: "(null)"}'")
                 deliverFinal(text)
             }
             override fun onError(error: Int) {
+                if (id != session) return
+                // ERROR_SERVER_DISCONNECTED before the mic opened is the
+                // speech service being torn down under this session, not a
+                // network failure: it happens when the previous recognizer is
+                // released at the moment this one binds (seen on device as
+                // "RecognitionService#onDestroy" a few ms before the error).
+                // Start over once on a fresh recognizer instead of telling
+                // the user there is no network.
+                if (error == SpeechRecognizer.ERROR_SERVER_DISCONNECTED &&
+                    !ready && rmsSamples == 0 && earlyRetries < MAX_EARLY_RETRIES
+                ) {
+                    earlyRetries++
+                    Log.w(TAG, "onError code=$error before ready, restarting ($earlyRetries)")
+                    releaseRecognizer()
+                    val retry = session
+                    mainHandler.postDelayed({
+                        if (!disposed && session == retry) startSession()
+                    }, EARLY_RETRY_DELAY_MS)
+                    return
+                }
                 // ERROR_NO_MATCH and ERROR_SPEECH_TIMEOUT often fire AFTER a
                 // valid onPartialResults — engine just didn't see a clean
                 // sentence boundary. Treat them as a final-result hand-off
@@ -115,7 +152,13 @@ class VoiceRecognitionHelper(
                 // turns the mic icon tappable when error fires so a single
                 // tap restarts a fresh session in place.
                 Log.w(TAG, "onError code=$error msg='$msg' (samples=$rmsSamples max=$maxRms lastPartial='$lastPartial')")
-                if (!disposed) callbacks.onError(msg)
+                val report = !disposed
+                // An error is an ending too: a later stop() must not add one.
+                finalDelivered = true
+                // The session is over: let go of the engine now, so the next
+                // dictation does not release it while binding its own.
+                releaseRecognizer()
+                if (report) callbacks.onError(msg)
             }
             override fun onEvent(eventType: Int, params: Bundle?) {
                 Log.w(TAG, "onEvent type=$eventType")
@@ -190,6 +233,7 @@ class VoiceRecognitionHelper(
             Log.w(TAG, "startListening dispatched (lang=$languageTag)")
         } catch (error: Exception) {
             Log.w(TAG, "startListening failed: ${error.message}")
+            releaseRecognizer()
             callbacks.onError(context.getString(R.string.bubble_voice_unsupported))
         }
     }
@@ -198,11 +242,22 @@ class VoiceRecognitionHelper(
 
     /** Stop listening; commits whatever partial the engine has so far via onResults. */
     fun stop() {
-        try { recognizer?.stopListening() } catch (_: Exception) {}
+        val sr = recognizer
+        if (sr == null) {
+            // Stopped while waiting for the early restart: there is nothing to
+            // stop, so end the session now instead of letting the mic open.
+            session++
+            deliverFinal(lastPartial.takeIf { it.isNotBlank() })
+            return
+        }
+        try { sr.stopListening() } catch (_: Exception) {}
         // Safety net: some engines never call onResults after stopListening
-        // (Samsung). Wait briefly, then fall back to lastPartial.
+        // (Samsung). Wait briefly, then fall back to lastPartial. Only for the
+        // session that was stopped: one that already ended with an error, or
+        // was replaced, must not get a second ending.
+        val stopped = session
         mainHandler.postDelayed({
-            if (!finalDelivered && !disposed) {
+            if (session == stopped && !finalDelivered && !disposed) {
                 deliverFinal(lastPartial.takeIf { it.isNotBlank() })
             }
         }, 600)
@@ -216,13 +271,22 @@ class VoiceRecognitionHelper(
 
     fun destroy() {
         disposed = true
-        try { recognizer?.destroy() } catch (_: Exception) {}
+        releaseRecognizer()
+    }
+
+    /** Drops the current recognizer and silences its listener. */
+    private fun releaseRecognizer() {
+        session++
+        val sr = recognizer ?: return
         recognizer = null
+        try { sr.destroy() } catch (_: Exception) {}
     }
 
     private fun deliverFinal(text: String?) {
         if (finalDelivered || disposed) return
         finalDelivered = true
+        // A final result ends the session; see the note in onError.
+        releaseRecognizer()
         if (text.isNullOrBlank()) {
             callbacks.onError(context.getString(R.string.bubble_voice_no_match))
         } else {
@@ -303,8 +367,9 @@ class VoiceRecognitionHelper(
 
     companion object {
         private const val TAG = "VoiceHelper"
-        /** How many silent-listen cycles to retry before giving up. */
-        private const val MAX_RESTART = 2
+        /** Restarts allowed when the service drops a session before the mic opens. */
+        private const val MAX_EARLY_RETRIES = 1
+        private const val EARLY_RETRY_DELAY_MS = 350L
 
         /** Resolve an ISO-639-1 lang code to a BCP-47 tag the recognizer accepts. */
         fun resolveLanguageTag(lang: String?): String? = when (lang) {
