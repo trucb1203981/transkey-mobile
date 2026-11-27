@@ -1545,6 +1545,7 @@ class KeyboardViewController: UIInputViewController {
         textDocumentProxy.insertText(replacement + " ")
         enBarWord = nil
         playClick()
+        returnToLettersAfterDetour()
         maybeAutoShift()
         updateSuggestionBar()
     }
@@ -2117,8 +2118,12 @@ class KeyboardViewController: UIInputViewController {
             hideKeyPreview()
 
             if st.mode == .variants {
+                let picked = variantSelectedIndex < variantOptions.count
+                    ? variantOptions[variantSelectedIndex] : ""
                 insertSelectedVariant()
                 dismissVariantPopup()
+                // The Uzbek letters ʻ and ʼ are picked from this popup.
+                if Self.apostropheKeys.contains(picked) { returnToLettersAfterDetour() }
                 continue
             }
             if st.mode == .spaceCursor {
@@ -2141,8 +2146,12 @@ class KeyboardViewController: UIInputViewController {
                     layer = rl
                     rebuildKeys()
                 }
+                // An apostrophe sits inside a word ("o'zbek", "don't"): the
+                // next key is a letter.
+                if Self.apostropheKeys.contains(ch) { returnToLettersAfterDetour() }
             case .space:
                 handleSpace()
+                returnToLettersAfterDetour()
             case .ret:
                 handleReturn()
             case .globe:
@@ -2486,6 +2495,25 @@ class KeyboardViewController: UIInputViewController {
         noteInternalEdit()
         for _ in 0..<count { textDocumentProxy.deleteBackward() }
     }
+
+    /// Back to the letters after a key that ends a trip to the numbers or
+    /// symbols layer, as on the system keyboard: a space, an apostrophe or an
+    /// accepted suggestion. A numeric field keeps its own layer. Nothing
+    /// changes while another finger is still down (it holds a key of the
+    /// current layer, or the 123 key itself), nor under the emoji panel,
+    /// which a rebuild would close.
+    private func returnToLettersAfterDetour() {
+        guard layer == .numbers || layer == .symbols,
+              Self.numericLayer(for: fieldKeyboardType) == nil,
+              touchStates.isEmpty, emojiPanel == nil else { return }
+        layer = .letters
+        rebuildKeys()
+        // The key that brought us here ran its own check on the old layer.
+        maybeAutoShift()
+    }
+
+    /// The characters typed as an apostrophe, the Uzbek letters included.
+    private static let apostropheKeys: Set<String> = ["'", "\u{2018}", "\u{2019}", "\u{02BB}", "\u{02BC}"]
 
     private func handleSpace() {
         // Japanese: space converts kana->kanji (first press) then cycles
