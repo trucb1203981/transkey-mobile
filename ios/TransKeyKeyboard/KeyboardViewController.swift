@@ -1364,15 +1364,22 @@ class KeyboardViewController: UIInputViewController {
             // Shift off on a layout that capitalises is the user's own choice
             // at a sentence start: the switch must not arm it again.
             let keptOff = self.shiftState == .off && self.shiftMeansCase
+            // Caps lock carries over only between two layouts where shift
+            // means letter case (English -> Russian), never into or out of a
+            // layout where it selects another key page (Thai, Arabic).
+            let wasCapsLocked = self.shiftState == .locked && self.shiftMeansCase
             self.inputLang = code
             AppGroupStore.shared.keyboardInputLang = code
             self.prewarmCJK()
-            self.shiftState = .off
+            // inputLang is the new language from here on: this read is about
+            // the NEW layout, the one above about the old.
+            self.shiftState = wasCapsLocked && self.shiftMeansCase ? .locked : .off
             self.layer = .letters
             self.dismissLangPicker()
             self.rebuildKeys()
-            // The switch drops the shift state, so arm the sentence capital
-            // again (empty field, after ". ") unless the user had it off.
+            // Unless caps lock carried over, shift is off now: arm the sentence
+            // capital again (empty field, after ". ") unless the user had it
+            // off. With caps lock on, maybeAutoShift does nothing.
             self.capitalOwed = false
             if !keptOff { self.maybeAutoShift() }
             self.updateSuggestionBar()
