@@ -308,6 +308,23 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // base. On punctuation the base stays under the finger, so holding the
         // period a little long still types a period; slide right for ʼ. Other
         // languages return null: row centred on the key, base pre-selected.
+        // The popup of a top-row key covers the toolbar but is only drawn
+        // there: raise the touch shield for as long as it does.
+        val toolbarShield = root.findViewById<View>(R.id.toolbar_touch_shield)
+        (kv as? GboardKeyboardView)?.onAccentOverToolbar = { covered ->
+            toolbarShield?.visibility = if (covered) View.VISIBLE else View.INVISIBLE
+            if (covered) {
+                // The shield only stops touches that start now. A finger that
+                // was already down on a toolbar button would still fire it on
+                // lift, so cancel whatever the toolbar is tracking.
+                val now = android.os.SystemClock.uptimeMillis()
+                val cancel = android.view.MotionEvent.obtain(
+                    now, now, android.view.MotionEvent.ACTION_CANCEL, 0f, 0f, 0,
+                )
+                toolbarContainer?.dispatchTouchEvent(cancel)
+                cancel.recycle()
+            }
+        }
         (kv as? GboardKeyboardView)?.accentAnchorProvider = { code ->
             if (mode != Mode.UZ) null else if (code.toChar().isLetter()) 1 else 0
         }
@@ -805,6 +822,10 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
 
     override fun onWindowHidden() {
         unregisterClipboardListener()
+        // Hidden mid-press without an ACTION_CANCEL: drop any open long-press
+        // popup, or the toolbar touch shield it raised would stay up when the
+        // keyboard comes back (toolbar_touch_shield).
+        (keyboardView as? GboardKeyboardView)?.cancelAllGestures()
         super.onWindowHidden()
     }
 

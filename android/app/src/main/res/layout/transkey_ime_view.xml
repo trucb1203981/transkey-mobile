@@ -42,6 +42,22 @@
             android:visibility="gone"
             android:padding="13dp"
             android:src="@drawable/ic_keyboard_paste" />
+
+        <!-- Swallows touches while a long-press popup is drawn over the
+             toolbar (TransKeyIME shows it through onAccentOverToolbar), so a
+             second finger cannot press a suggestion or the paste button hidden
+             under the popup. It covers the whole toolbar on purpose, not just
+             the popup's width: one rule while a key is held. Invisible, not
+             gone: toggling it needs no layout pass. Keep it the last child. -->
+        <View
+            android:id="@+id/toolbar_touch_shield"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:soundEffectsEnabled="false"
+            android:visibility="invisible" />
     </FrameLayout>
 
     <app.transkey.mobile.GboardKeyboardView

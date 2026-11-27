@@ -247,6 +247,13 @@ class GboardKeyboardView : KeyboardView {
      */
     var accentAnchorProvider: ((Int) -> Int?)? = null
     private var accentAnchor = -1 // -1 = row centred on the key
+    /**
+     * Called with true when the popup opens above this view (over the toolbar)
+     * and with false when that popup closes. The popup is only drawn there, it
+     * does not receive touches, so the host must block the views beneath it.
+     */
+    var onAccentOverToolbar: ((Boolean) -> Unit)? = null
+    private var accentOverToolbar = false
     private var accentPointerId = -1
     private var accentKey: Keyboard.Key? = null
     private var accentLabels: Array<String>? = null
@@ -269,6 +276,13 @@ class GboardKeyboardView : KeyboardView {
             accentIndex = if (accentAnchor < 0) 0
             else visualRects[k]?.let { accentIndexFor(it.centerX()) } ?: accentAnchor
             longPressFired = true
+            // The row of a top-row key is drawn over the toolbar: tell the host,
+            // so the buttons hidden under it stop taking touches meanwhile.
+            val overToolbar = (accentGeom()?.get(1) ?: 0f) < 0f
+            if (overToolbar != accentOverToolbar) {
+                accentOverToolbar = overToolbar
+                onAccentOverToolbar?.invoke(overToolbar)
+            }
             invalidate()
             return@Runnable
         }
@@ -705,6 +719,10 @@ class GboardKeyboardView : KeyboardView {
     private fun clearAccent() {
         accentPointerId = -1; accentKey = null; accentLabels = null; accentIndex = 0
         accentAnchor = -1
+        if (accentOverToolbar) {
+            accentOverToolbar = false
+            onAccentOverToolbar?.invoke(false)
+        }
     }
 
     /**
