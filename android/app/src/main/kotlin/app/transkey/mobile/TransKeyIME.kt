@@ -1782,11 +1782,11 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         val lang = wordListLang()
         val word = if (ic == null || lang == null || !allowsWordSuggestions() ||
             !ic.getSelectedText(0).isNullOrEmpty() ||
-            ic.getTextAfterCursor(1, 0)?.firstOrNull()?.isLetter() == true // mid-word
+            WordSuggester.continuesWord(ic.getTextAfterCursor(2, 0) ?: "", lang) // mid-word
         ) "" else WordSuggester.trailingWord(
-            ic.getTextBeforeCursor(WordSuggester.MAX_TOKEN + 1, 0) ?: "",
+            ic.getTextBeforeCursor(WordSuggester.MAX_TOKEN + 1, 0) ?: "", lang,
         )
-        if (!WordSuggester.isWordToken(word)) {
+        if (!WordSuggester.isWordToken(word, lang)) {
             if (enShownWord != null) clearSuggestions()
             return
         }
@@ -1816,7 +1816,7 @@ class TransKeyIME : InputMethodService(), KeyboardView.OnKeyboardActionListener 
         // The field may have moved on since the strip was painted; only
         // replace when the caret still sits right after the shown word.
         if (ic.getTextBeforeCursor(typed.length + 1, 0)?.let {
-                it.endsWith(typed) && WordSuggester.trailingWord(it) == typed
+                it.endsWith(typed) && WordSuggester.trailingWord(it, wordListLang()) == typed
             } != true
         ) {
             refreshWordSuggestions()

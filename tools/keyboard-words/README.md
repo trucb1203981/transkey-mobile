@@ -39,3 +39,32 @@ done
 - Mỗi từ phải được từ điển hunspell của ngôn ngữ đó chấp nhận. Bước này loại lỗi chính tả phổ biến trên web (`trés`, `perchè`, `tambien`, `nao`), chính tả cũ (`daß`, `idéia`), từ tiếng Anh, tiếng lóng và tên riêng viết thường. Từ chỉ được chấp nhận khi viết hoa thì giữ dạng viết hoa.
 - Tiếng Đức: wordfreq đổi `ß` thành `ss` khi chuyển chữ thường (`große` thành `grosse`). Script thử khôi phục `ß` rồi mới tra từ điển, nên danh sách có `große`, `Straße`, `weiß` chứ không có `grosse`, `Strasse`.
 - Không lọc theo tỉ lệ tần suất giữa các cặp chỉ khác dấu: cách đó xóa nhầm từ đúng nhưng hiếm như `él` (tiếng Tây Ban Nha), `là` (tiếng Ý), `maïs` (tiếng Pháp).
+
+## Tiếng Uzbek (`build_uzbek_word_list.py`)
+
+wordfreq không có dữ liệu tiếng Uzbek, nên `words_uz.txt` được đếm trực tiếp từ một kho câu, theo cách viết chữ Latinh hiện nay (`oʻ`, `gʻ` dùng ký tự `ʻ` U+02BB, dấu ngắt `ʼ` U+02BC).
+
+| Nguồn | Dùng để | Giấy phép |
+|---|---|---|
+| [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/en/download/Uzbek), `uzb_community_2017` (câu lấy từ Wikipedia tiếng Uzbek) | Đếm tần suất từ | CC BY 4.0 (văn bản gốc Wikipedia: CC BY-SA) |
+| [uzbek-net/uz-hunspell](https://github.com/uzbek-net/uz-hunspell) (`uz_UZ`) | Loại từ viết sai, chỉ dùng lúc tạo danh sách | GPL-3.0 |
+
+Từ điển hunspell không được đóng gói vào ứng dụng. Ghi nguồn kho Leipzig đã có trong `_registerDictionaryLicenses`.
+
+```sh
+python3 -m venv /tmp/wfenv && /tmp/wfenv/bin/pip install spylls
+curl -O https://downloads.wortschatz-leipzig.de/corpora/uzb_community_2017.tar.gz
+tar -xzf uzb_community_2017.tar.gz uzb_community_2017/uzb_community_2017-sentences.txt
+mkdir -p hunspell && B=https://raw.githubusercontent.com/uzbek-net/uz-hunspell/master
+for ext in dic aff; do curl -s -o "hunspell/uz_UZ.$ext" "$B/uz_UZ.$ext"; done
+/tmp/wfenv/bin/python tools/keyboard-words/build_uzbek_word_list.py \
+  --sentences uzb_community_2017/uzb_community_2017-sentences.txt \
+  --hunspell hunspell/uz_UZ
+```
+
+Quy tắc riêng:
+
+- Mọi kiểu dấu nháy người ta gõ (`'`, `‘`, `’`, `` ` ``, `´`) được đưa về `ʻ` sau `o`/`g` và `ʼ` ở chỗ khác.
+- Câu trùng nhau (sau khi che chữ số) chỉ tính một lần, vì Wikipedia tiếng Uzbek có rất nhiều bài do máy tạo theo mẫu.
+- Một từ được viết hoa khi dạng viết hoa chiếm đa số ở vị trí không đứng đầu câu (`Oʻzbekiston`, `Toshkent`).
+- Hạn chế đã biết: kho câu là văn bách khoa năm 2017 nên thiên về địa danh và từ trang trọng, thiếu từ trò chuyện hằng ngày. Muốn tốt hơn cần một kho văn nói có giấy phép rõ ràng.

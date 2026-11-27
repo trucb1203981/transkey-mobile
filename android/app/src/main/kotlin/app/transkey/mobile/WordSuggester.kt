@@ -4,8 +4,8 @@ import android.content.Context
 import java.text.Normalizer
 
 /**
- * Word suggestions for the Latin keyboard strips (EN, DE, FR, ES, IT, PT), in
- * the iOS QuickType layout.
+ * Word suggestions for the Latin keyboard strips (EN, DE, FR, ES, IT, PT, UZ),
+ * in the iOS QuickType layout.
  *
  * Each language has a frequency-ranked list, most common first: EN reuses
  * assets/en_words.txt (also the Vietnamese corrector's English passthrough),
@@ -19,9 +19,14 @@ import java.text.Normalizer
  * 2. when nothing matches and it is not a word itself, corrections within a
  *    small edit distance ("teh" -> "the"), by distance then frequency.
  *
+ * Uzbek ("uz") words carry the letters ʻ (in oʻ, gʻ) and ʼ, which people type
+ * with whatever apostrophe their keyboard has. For that language an apostrophe
+ * inside a word is part of the word, and matching ignores it: "ozbek" and
+ * "o'zbek" both offer "oʻzbek".
+ *
  * Mirrored in ios/TransKeyKeyboard/WordSuggester.swift: keep the two in sync.
  */
-class WordSuggester internal constructor(words: Iterable<String>) {
+class WordSuggester internal constructor(words: Iterable<String>, private val lang: String? = null) {
 
     private val forms = ArrayList<String>()   // display form, most common first
     private val keys = ArrayList<String>()    // accent-free lowercase, same index
@@ -40,11 +45,15 @@ class WordSuggester internal constructor(words: Iterable<String>) {
 
     /** Up to [max] suggestions for [typed], never [typed] itself; empty when [typed] is not a word. */
     fun suggest(typed: String, max: Int = 2): List<String> {
-        if (max <= 0 || !isWordToken(typed)) return emptyList()
+        if (max <= 0 || !isWordToken(typed, lang)) return emptyList()
         val lower = typed.lowercase()
         val key = fold(lower)
+        // An apostrophe the user did type must be in the suggestion at the same
+        // place: "g'" offers "gʻalaba", never the more common "gaz".
+        val marked = if (typed.any { it in APOSTROPHES }) foldMarked(typed) else null
         val out = ArrayList<String>(max)
         fun add(i: Int): Boolean {
+            if (marked != null && !foldMarked(forms[i]).startsWith(marked)) return false
             val s = matchCase(typed, forms[i])
             if (s !in out) out.add(s)
             return out.size >= max
@@ -81,29 +90,78 @@ class WordSuggester internal constructor(words: Iterable<String>) {
         const val MAX_TOKEN = 24
 
         /** Languages that ship a word list. */
-        val LANGS = setOf("en", "de", "fr", "es", "it", "pt")
+        val LANGS = setOf("en", "de", "fr", "es", "it", "pt", "uz")
+
+        /** Every character people type for the Uzbek letters ʻ and ʼ. */
+        private const val APOSTROPHES = "'‘’ʻʼ`´"
+
+        /** Characters that join letters into one word in [lang]; none outside Uzbek. */
+        private fun joiners(lang: String?): String = if (lang == "uz") APOSTROPHES else ""
 
         fun load(context: Context, lang: String): WordSuggester =
-            WordSuggester(loadAsset(context, if (lang == "en") "en_words.txt" else "words_$lang.txt"))
+            WordSuggester(loadAsset(context, if (lang == "en") "en_words.txt" else "words_$lang.txt"), lang)
 
-        /** Letters only, the only shape these lists can complete. */
-        fun isWordToken(s: String): Boolean = s.length in 1..MAX_TOKEN && s.all { it.isLetter() }
+        /**
+         * Letters only, the only shape these lists can complete. In Uzbek an
+         * apostrophe may follow a letter ("o'zbek", and "o'" while typing).
+         */
+        fun isWordToken(s: String, lang: String? = null): Boolean {
+            if (s.length !in 1..MAX_TOKEN || s[0] in APOSTROPHES) return false
+            val join = joiners(lang)
+            return s.indices.all { i ->
+                s[i].isLetter() || (i > 0 && s[i] in join && s[i - 1].isLetter())
+            }
+        }
 
-        /** The trailing word of [before] (the text left of the caret), or "" when the caret is not right after one. */
-        fun trailingWord(before: CharSequence): String {
+        /**
+         * The trailing word of [before] (the text left of the caret), or "" when
+         * the caret is not right after one. In Uzbek an apostrophe between two
+         * letters belongs to the word, and so does one right after a letter at
+         * the very end (the user is typing oʻ, gʻ or ʼ), unless a quote opened
+         * the word: then it is the closing quote.
+         */
+        fun trailingWord(before: CharSequence, lang: String? = null): String {
+            val join = joiners(lang)
             var i = before.length
-            while (i > 0 && before[i - 1].isLetter()) i--
+            var endsWithJoiner = false
+            if (i > 0 && before[i - 1] in join) {
+                if (i < 2 || !before[i - 2].isLetter() || before[i - 2] in join) return ""
+                endsWithJoiner = true
+                i--
+            }
+            while (i > 0) {
+                val c = before[i - 1]
+                val joins = c in join && i >= 2 && before[i - 2].isLetter()
+                if (!c.isLetter() && !joins) break
+                i--
+            }
+            if (endsWithJoiner && i > 0 && before[i - 1] in join) return "" // 'dunyo'
+            // An apostrophe letter cannot start a word (ʻ used as an opening quote).
+            while (i < before.length && before[i] in join) i++
             return before.subSequence(i, before.length).toString()
+        }
+
+        /**
+         * True when [after], the text right of the caret, continues the word
+         * the caret is in. In Uzbek that includes an apostrophe before a letter.
+         */
+        fun continuesWord(after: CharSequence, lang: String? = null): Boolean {
+            val c = after.firstOrNull() ?: return false
+            return c.isLetter() || (c in joiners(lang) && after.length >= 2 && after[1].isLetter())
         }
 
         /**
          * Lowercase with accents stripped and ligatures spelled out, the way
          * people type without them: "École" -> "ecole", "weiß" -> "weiss",
-         * "cœur" -> "coeur".
+         * "cœur" -> "coeur". Apostrophes go too: "oʻzbek" -> "ozbek".
          */
-        internal fun fold(s: String): String =
+        internal fun fold(s: String): String = foldMarked(s).replace("'", "")
+
+        /** [fold] that keeps each apostrophe, as a plain one: "Oʻzbek" -> "o'zbek". */
+        private fun foldMarked(s: String): String =
             Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
                 .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
+                .map { if (it in APOSTROPHES) '\'' else it }.joinToString("")
                 .replace("ß", "ss").replace("œ", "oe").replace("æ", "ae")
 
         /**
@@ -111,10 +169,13 @@ class WordSuggester internal constructor(words: Iterable<String>) {
          * caps, a capitalised word gets a capital, otherwise the list's own
          * form (so German nouns keep their capital).
          */
-        private fun matchCase(typed: String, form: String): String = when {
-            typed.length >= 2 && typed.all { it.isUpperCase() } -> form.uppercase()
-            typed[0].isUpperCase() -> form.replaceFirstChar { it.uppercaseChar() }
-            else -> form
+        private fun matchCase(typed: String, form: String): String {
+            val letters = typed.filter { it !in APOSTROPHES }
+            return when {
+                letters.length >= 2 && letters.all { it.isUpperCase() } -> form.uppercase()
+                typed[0].isUpperCase() -> form.replaceFirstChar { it.uppercaseChar() }
+                else -> form
+            }
         }
 
         /** Optimal-string-alignment distance (adjacent swaps cost 1), early exit above [cap]. */

@@ -72,6 +72,10 @@ void _registerDictionaryLicenses() {
       'See https://github.com/rspeer/wordfreq\n\n'
       'German capitalisation is derived from the Leipzig Corpora Collection '
       '(news 2023), licensed under Creative Commons Attribution 4.0 (CC BY 4.0). '
+      'See https://wortschatz.uni-leipzig.de/en/download\n\n'
+      'Uzbek word suggestions use a word list counted from the Leipzig Corpora '
+      'Collection corpus uzb_community_2017 (CC BY 4.0), whose text comes from '
+      'Uzbek Wikipedia (CC BY-SA). '
       'See https://wortschatz.uni-leipzig.de/en/download',
     );
   });

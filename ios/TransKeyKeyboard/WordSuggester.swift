@@ -15,24 +15,39 @@ import Foundation
 /// 2. when nothing matches and it is not a word itself, corrections within a
 ///    small edit distance ("teh" -> "the"), by distance then frequency.
 ///
+/// Uzbek ("uz") words carry the letters ʻ (in oʻ, gʻ) and ʼ, which people type
+/// with whatever apostrophe their keyboard has. For that language an apostrophe
+/// inside a word is part of the word, and matching ignores it: "ozbek" and
+/// "o'zbek" both offer "oʻzbek".
+///
 /// Swift port of android/.../WordSuggester.kt: keep the two in sync.
 final class WordSuggester {
     static let maxToken = 24
     /// Languages that ship a word list.
-    static let langs: Set<String> = ["en", "de", "fr", "es", "it", "pt"]
+    static let langs: Set<String> = ["en", "de", "fr", "es", "it", "pt", "uz"]
+    /// Every character people type for the Uzbek letters ʻ and ʼ.
+    private static let apostrophes: Set<Character> = ["'", "\u{2018}", "\u{2019}", "\u{02BB}", "\u{02BC}", "`", "\u{00B4}"]
+
+    /// Characters that join letters into one word in `lang`; none outside Uzbek.
+    private static func joiners(_ lang: String?) -> Set<Character> {
+        lang == "uz" ? apostrophes : []
+    }
 
     private var forms: [String] = []        // display form, most common first
     private var keys: [[Character]] = []    // accent-free lowercase, same index
     private var known: Set<String> = []     // lowercase forms
+    private let lang: String?
 
     init(lang: String, bundle: Bundle = .main) {
+        self.lang = lang
         let name = lang == "en" ? "en_words" : "words_\(lang)"
         guard let url = bundle.url(forResource: name, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return }
         load(text.split(separator: "\n").map(String.init))
     }
 
-    init(words: [String]) {
+    init(words: [String], lang: String? = nil) {
+        self.lang = lang
         load(words)
     }
 
@@ -49,11 +64,15 @@ final class WordSuggester {
     /// Up to `max` suggestions for `typed`, never `typed` itself; empty when
     /// `typed` is not a word.
     func suggest(_ typed: String, max maxCount: Int = 2) -> [String] {
-        guard maxCount > 0, Self.isWordToken(typed) else { return [] }
+        guard maxCount > 0, Self.isWordToken(typed, lang: lang) else { return [] }
         let lower = typed.lowercased()
         let key = Array(Self.fold(typed))
+        // An apostrophe the user did type must be in the suggestion at the same
+        // place: "g'" offers "gʻalaba", never the more common "gaz".
+        let marked = typed.contains(where: Self.apostrophes.contains) ? Self.foldMarked(typed) : nil
         var out: [String] = []
         func add(_ i: Int) -> Bool {
+            if let marked, !Self.foldMarked(forms[i]).hasPrefix(marked) { return false }
             let s = Self.matchCase(typed, forms[i])
             if !out.contains(s) { out.append(s) }
             return out.count >= maxCount
@@ -82,32 +101,74 @@ final class WordSuggester {
         return out
     }
 
-    /// Letters only, the only shape these lists can complete.
-    static func isWordToken(_ s: String) -> Bool {
-        (1...maxToken).contains(s.count) && s.allSatisfy { $0.isLetter }
+    /// Letters only, the only shape these lists can complete. In Uzbek an
+    /// apostrophe may follow a letter ("o'zbek", and "o'" while typing).
+    static func isWordToken(_ s: String, lang: String? = nil) -> Bool {
+        let c = Array(s)
+        guard (1...maxToken).contains(c.count), !apostrophes.contains(c[0]) else { return false }
+        let join = joiners(lang)
+        return c.indices.allSatisfy { i in
+            c[i].isLetter || (i > 0 && join.contains(c[i]) && c[i - 1].isLetter)
+        }
     }
 
     /// The trailing word of `before` (the text left of the caret), or "" when
-    /// the caret is not right after one.
-    static func trailingWord(_ before: String) -> String {
-        String(before.reversed().prefix { $0.isLetter }.reversed())
+    /// the caret is not right after one. In Uzbek an apostrophe between two
+    /// letters belongs to the word, and so does one right after a letter at
+    /// the very end (the user is typing oʻ, gʻ or ʼ), unless a quote opened
+    /// the word: then it is the closing quote.
+    static func trailingWord(_ before: String, lang: String? = nil) -> String {
+        let join = joiners(lang)
+        let c = Array(before)
+        var i = c.count
+        var endsWithJoiner = false
+        if i > 0, join.contains(c[i - 1]) {
+            if i < 2 || !c[i - 2].isLetter || join.contains(c[i - 2]) { return "" }
+            endsWithJoiner = true
+            i -= 1
+        }
+        while i > 0 {
+            let ch = c[i - 1]
+            let joins = join.contains(ch) && i >= 2 && c[i - 2].isLetter
+            if !ch.isLetter && !joins { break }
+            i -= 1
+        }
+        if endsWithJoiner, i > 0, join.contains(c[i - 1]) { return "" } // 'dunyo'
+        // An apostrophe letter cannot start a word (ʻ used as an opening quote).
+        while i < c.count, join.contains(c[i]) { i += 1 }
+        return String(c[i...])
+    }
+
+    /// True when `after`, the text right of the caret, continues the word the
+    /// caret is in. In Uzbek that includes an apostrophe before a letter.
+    static func continuesWord(_ after: String, lang: String? = nil) -> Bool {
+        let c = Array(after.prefix(2))
+        guard let first = c.first else { return false }
+        return first.isLetter || (joiners(lang).contains(first) && c.count >= 2 && c[1].isLetter)
     }
 
     /// Lowercase with accents stripped and ligatures spelled out, the way
     /// people type without them: "École" -> "ecole", "weiß" -> "weiss",
-    /// "cœur" -> "coeur".
+    /// "cœur" -> "coeur". Apostrophes go too: "oʻzbek" -> "ozbek".
     static func fold(_ s: String) -> String {
-        s.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+        foldMarked(s).filter { $0 != "'" }
+    }
+
+    /// `fold` that keeps each apostrophe, as a plain one: "Oʻzbek" -> "o'zbek".
+    private static func foldMarked(_ s: String) -> String {
+        String(s.lowercased().folding(options: .diacriticInsensitive, locale: nil)
             .replacingOccurrences(of: "ß", with: "ss")
             .replacingOccurrences(of: "œ", with: "oe")
             .replacingOccurrences(of: "æ", with: "ae")
+            .map { apostrophes.contains($0) ? "'" : $0 })
     }
 
     /// The suggestion in the case the user is typing: ALL CAPS stays all caps,
     /// a capitalised word gets a capital, otherwise the list's own form (so
     /// German nouns keep their capital).
     private static func matchCase(_ typed: String, _ form: String) -> String {
-        if typed.count >= 2, typed.allSatisfy({ $0.isUppercase }) { return form.uppercased() }
+        let letters = typed.filter { !apostrophes.contains($0) }
+        if letters.count >= 2, letters.allSatisfy({ $0.isUppercase }) { return form.uppercased() }
         if typed.first?.isUppercase == true { return form.prefix(1).uppercased() + form.dropFirst() }
         return form
     }

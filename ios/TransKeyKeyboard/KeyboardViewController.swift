@@ -1503,9 +1503,10 @@ class KeyboardViewController: UIInputViewController {
             && proxy.autocorrectionType != .no
             && ![.URL, .emailAddress, .webSearch].contains(proxy.keyboardType ?? .default)
             && proxy.selectedText?.isEmpty != false
-            && proxy.documentContextAfterInput?.first?.isLetter != true // mid-word
-        let word = allowed ? WordSuggester.trailingWord(proxy.documentContextBeforeInput ?? "") : ""
-        guard WordSuggester.isWordToken(word) else {
+            && !WordSuggester.continuesWord(proxy.documentContextAfterInput ?? "", lang: inputLang) // mid-word
+        let word = allowed
+            ? WordSuggester.trailingWord(proxy.documentContextBeforeInput ?? "", lang: inputLang) : ""
+        guard WordSuggester.isWordToken(word, lang: inputLang) else {
             enBarWord = nil
             showActionBar()
             return
@@ -1532,7 +1533,7 @@ class KeyboardViewController: UIInputViewController {
     private func applyWordSuggestion(_ title: String, typed: String) {
         // The field may have moved on since the bar was painted; only replace
         // when the caret still sits right after the shown word.
-        guard WordSuggester.trailingWord(textDocumentProxy.documentContextBeforeInput ?? "") == typed else {
+        guard WordSuggester.trailingWord(textDocumentProxy.documentContextBeforeInput ?? "", lang: inputLang) == typed else {
             updateSuggestionBar()
             return
         }
