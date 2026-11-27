@@ -533,6 +533,7 @@ class KeyboardViewController: UIInputViewController {
         fieldKeyboardType = textDocumentProxy.keyboardType ?? .default
         layer = Self.numericLayer(for: fieldKeyboardType) ?? .letters
         shiftState = .off
+        capitalOwed = false
         rebuildKeys()
         maybeAutoShift()
         updateSuggestionBar()
@@ -1360,6 +1361,9 @@ class KeyboardViewController: UIInputViewController {
         picker.onDone = { [weak self] in self?.dismissLangPicker() }
         picker.onTypingPicked = { [weak self] code in
             guard let self else { return }
+            // Shift off on a layout that capitalises is the user's own choice
+            // at a sentence start: the switch must not arm it again.
+            let keptOff = self.shiftState == .off && self.shiftMeansCase
             self.inputLang = code
             AppGroupStore.shared.keyboardInputLang = code
             self.prewarmCJK()
@@ -1367,6 +1371,10 @@ class KeyboardViewController: UIInputViewController {
             self.layer = .letters
             self.dismissLangPicker()
             self.rebuildKeys()
+            // The switch drops the shift state, so arm the sentence capital
+            // again (empty field, after ". ") unless the user had it off.
+            self.capitalOwed = false
+            if !keptOff { self.maybeAutoShift() }
             self.updateSuggestionBar()
         }
         view.addSubview(picker)
@@ -2907,14 +2915,17 @@ class KeyboardViewController: UIInputViewController {
         updateSuggestionBar()
     }
 
+    /// True when shift on the current layout means letter case (Latin,
+    /// Cyrillic). ja/zh ride the QWERTY layout but type CJK - no sentence caps.
+    private var shiftMeansCase: Bool {
+        currentLayout.hasShift && currentLayout.shiftRows == nil && !isJa && !isZh
+    }
+
     /// One-shot shift at a sentence start, like the system keyboard. Gated on
     /// the field asking for sentence capitalization, and only for layouts
     /// where shift means case (Latin, Cyrillic) - never Thai/Korean/Arabic.
     private func maybeAutoShift() {
-        guard layer == .letters, shiftState == .off else { return }
-        guard currentLayout.hasShift, currentLayout.shiftRows == nil else { return }
-        // ja/zh ride the QWERTY layout but type CJK - no sentence caps.
-        guard !isJa, !isZh else { return }
+        guard layer == .letters, shiftState == .off, shiftMeansCase else { return }
         guard textDocumentProxy.autocapitalizationType == .sentences else { return }
         if AutoCap.isSentenceStart(textDocumentProxy.documentContextBeforeInput ?? "") {
             shiftState = .oneShot
